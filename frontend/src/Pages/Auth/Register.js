@@ -1,4 +1,5 @@
 // SignupPage.js
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useCallback, useEffect, useState } from "react";
 import { Container, Row, Col, Form, Button } from 'react-bootstrap';
 import "./auth.css";
@@ -13,7 +14,7 @@ import axios from "axios";
 const registerAPI = "http://localhost:5000/api/auth/register"; // Ensure this is the correct URL
 
 const Register = () => {
-
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -173,10 +174,35 @@ const Register = () => {
                 </Form.Group>
 
                 <Form.Group controlId="formBasicPassword" className="mt-3">
-                  <Form.Label className="text-white">Password</Form.Label>
-                  <Form.Control type="password" name="password" placeholder="Password" value={values.password} onChange={handleChange} />
-                </Form.Group>
-                <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column" }} className="mt-4">
+                <Form.Label className="text-white">Password</Form.Label>
+                <div className="password-field">
+                  <Form.Control
+                    type={showPassword ? "text" : "password"} // Toggle between text & password
+                    name="password"
+                    placeholder="Password"
+                    value={values.password}
+                    onChange={handleChange}
+                  />
+                  <button
+                    type="button"
+                    className="toggle-password"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+              </Form.Group>
+
+              <div
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexDirection: "column",
+                }}
+                className="mt-4"
+              >
                   <Link to="/forgotPassword" className="text-white lnk">Forgot Password?</Link>
                   <Button
                     type="submit"
