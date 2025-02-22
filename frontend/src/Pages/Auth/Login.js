@@ -1,4 +1,6 @@
 // LoginPage.js
+import { FaEye, FaEyeSlash } from "react-icons/fa"; // Import icons
+import "./auth.css";
 import { useCallback, useEffect, useState } from "react";
 import { Container, Row, Col, Form, Button } from "react-bootstrap";
 import Particles from "react-tsparticles";
@@ -14,7 +16,7 @@ const Login = () => {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
-
+  const [showPassword, setShowPassword] = useState(false);
   useEffect(() => {
     if (localStorage.getItem("user")) {
       navigate("/");
@@ -167,25 +169,35 @@ const Login = () => {
               </Form.Group>
 
               <Form.Group controlId="formBasicPassword" className="mt-3">
-                <Form.Label className="text-white">Password</Form.Label>
-                <Form.Control
-                  type="password"
-                  name="password"
-                  placeholder="Password"
-                  onChange={handleChange}
-                  value={values.password}
-                />
-              </Form.Group>
-              <div
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexDirection: "column",
-                }}
-                className="mt-4"
-              >
+                  <Form.Label className="text-white">Password</Form.Label>
+                  <div className="password-field">
+                    <Form.Control
+                      type={showPassword ? "text" : "password"}
+                      name="password"
+                      placeholder="Password"
+                      onChange={handleChange}
+                      value={values.password}
+                    />
+                    <button
+                      type="button"
+                      className="toggle-password"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <FaEyeSlash /> : <FaEye />}
+                    </button>
+                  </div>
+                </Form.Group>
+
+                <div
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexDirection: "column",
+                  }}
+                  className="mt-4"
+                >
                 <Link to="/forgotPassword" className="text-white lnk">
                   Forgot Password?
                 </Link>
