@@ -38,7 +38,8 @@ export const registerControllers = async (req, res, next) => {
         return res.status(200).json({
             success: true,
             message: "User Created Successfully",
-            user: newUser
+            user: newUser,
+            userId: newUser._id,
         });
     }
     catch(err){
@@ -86,6 +87,7 @@ export const loginControllers = async (req, res, next) => {
             success: true,
             message: `Welcome back, ${user.name}`,
             user,
+            userId: user._id,
         });
 
     }
@@ -136,3 +138,17 @@ export const allUsers = async (req, res, next) => {
         next(err);
     }
 }
+
+export const searchUserByEmail = async (req, res) => {
+    const { email } = req.query;
+    try {
+        const user = await User.findOne({ email }, "email name");
+        if (user) {
+            res.status(200).json(user);
+        } else {
+            res.status(404).json({ message: "User not found" });
+        }
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};

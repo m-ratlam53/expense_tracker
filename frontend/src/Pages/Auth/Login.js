@@ -56,6 +56,8 @@ const Login = () => {
     });
 
     if (data.success === true) {
+      localStorage.setItem("userId", data.user._id);
+      localStorage.setItem("userEmail", data.user.email);
       localStorage.setItem("user", JSON.stringify(data.user));
       navigate("/");
       toast.success(data.message, toastOptions);

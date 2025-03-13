@@ -8,6 +8,9 @@ import morgan from "morgan";
 import transactionRoutes from "./Routers/Transactions.js";
 import userRoutes from "./Routers/userRouter.js";
 import path from "path";
+import splitExpenseRouter from "./Routers/splitExpenseRouter.js";
+import "./utils/sendDueDateReminders.js";
+
 
 dotenv.config({ path: "./config/config.env" });
 const app = express();
@@ -41,6 +44,7 @@ app.use(bodyParser.urlencoded({ extended: false }));
 // Router
 app.use("/api/v1", transactionRoutes);
 app.use("/api/auth", userRoutes);
+app.use("/api/split-expense", splitExpenseRouter);
 
 app.get("/", (req, res) => {
   res.send("Hello World!");

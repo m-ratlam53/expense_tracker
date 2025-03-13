@@ -238,7 +238,9 @@ const Home = () => {
                   }`}
                 />
               </div>
-
+              <button className="split-expense-button" onClick={() => navigate("/split-expense")}>
+                  Split Expense
+              </button>
               <div>
                 <Button onClick={handleShow} className="addNew">
                   Add New
