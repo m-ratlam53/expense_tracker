@@ -113,3 +113,18 @@
         margin-left: 0px !important;
     }
 }
+
+.split-expense-button {
+    background-color: #007bff; /* ✅ Blue color */
+    color: white;
+    padding: 8px 13px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.split-expense-button:hover {
+    background-color: #0056b3; /* ✅ Darker blue on hover */
+}

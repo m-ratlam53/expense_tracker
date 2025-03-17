@@ -1,5 +1,5 @@
 import express from 'express';
-import { loginControllers, registerControllers, setAvatarController } from '../controllers/userController.js';
+import { loginControllers, registerControllers, setAvatarController , searchUserByEmail } from '../controllers/userController.js';
 
 const router = express.Router();
 
@@ -8,5 +8,7 @@ router.post("/register", registerControllers);
 router.post("/login", loginControllers);
 
 router.post("/setAvatar/:id", setAvatarController);
+
+router.get("/search-user", searchUserByEmail);
 
 export default router;
