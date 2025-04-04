@@ -1,10 +1,11 @@
 import express from "express";
-import { addSplitExpense, getUserSplitExpenses , settleUpExpense } from "../controllers/splitExpenseController.js";
+import { addSplitExpense, getSplitExpenses, updateSplitExpense, deleteSplitExpense } from "../controllers/splitExpenseController.js";
 
 const router = express.Router();
 
 router.post("/add", addSplitExpense);
-router.get("/:userId", getUserSplitExpenses);
-router.post("/settle-up", settleUpExpense);
+router.get("/:userId", getSplitExpenses);
+router.put("/:id", updateSplitExpense);
+router.delete("/:id", deleteSplitExpense);
 
 export default router;
