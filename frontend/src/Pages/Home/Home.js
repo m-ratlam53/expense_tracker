@@ -248,7 +248,7 @@ const Home = () => {
                 <Button onClick={handleShow} className="mobileBtn">
                   +
                 </Button>
-                <Modal show={show} onHide={handleClose} centered>
+                <Modal show={show} onHide={handleClose}>
                   <Modal.Header closeButton>
                     <Modal.Title>Add Transaction Details</Modal.Title>
                   </Modal.Header>

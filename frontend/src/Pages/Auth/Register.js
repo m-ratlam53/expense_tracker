@@ -10,6 +10,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import axios from "axios";
+import "frontend/public/logo.jpg";
 
 const registerAPI = "http://localhost:5000/api/auth/register"; // Ensure this is the correct URL
 
@@ -161,16 +162,28 @@ const Register = () => {
               <AccountBalanceWalletIcon sx={{ fontSize: 40, color: "white" }} className="text-center" />
             </h1>
             <h1 className="text-center text-white">Welcome to Expense Management System</h1>
-            <Col md={{ span: 6, offset: 3 }}>
-              <h2 className="text-white text-center mt-5">Registration</h2>
+            <h2 className="text-white text-center mt-4">Registration</h2>
+          </Row>
+          <Row>
+            <Col>
+            <img
+                src="./logo.jpg"
+                alt="Logo"
+                style={{ height: "330px",marginLeft: "200px"}}/>
+            </Col>
+            <Col>
               <Form>
                 <Form.Group controlId="formBasicName" className="mt-3">
                   <Form.Label className="text-white">Name</Form.Label>
+                  <div className="password-field">
                   <Form.Control type="text" name="name" placeholder="Full name" value={values.name} onChange={handleChange} />
+                  </div>
                 </Form.Group>
                 <Form.Group controlId="formBasicEmail" className="mt-3">
                   <Form.Label className="text-white">Email address</Form.Label>
+                  <div className="password-field">
                   <Form.Control type="email" name="email" placeholder="Enter email" value={values.email} onChange={handleChange} />
+                  </div>
                 </Form.Group>
 
                 <Form.Group controlId="formBasicPassword" className="mt-3">
@@ -195,7 +208,7 @@ const Register = () => {
 
               <div
                 style={{
-                  width: "100%",
+                  width: "50%",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",

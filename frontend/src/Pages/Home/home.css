@@ -116,7 +116,7 @@
 
 .split-expense-button {
     background-color: #007bff; /* ✅ Blue color */
-    color: rgb(255, 255, 255);
+    color: white;
     padding: 8px 13px;
     border: none;
     border-radius: 5px;
