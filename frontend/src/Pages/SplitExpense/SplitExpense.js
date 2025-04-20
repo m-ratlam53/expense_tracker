@@ -56,7 +56,7 @@ const SplitExpensePage = () => {
       ) : (
         <Container style={{ position: "relative", zIndex: "2 !important" }} className="mt-3">
           <div className="split-expense-container">
-            <button className="side-button" onClick={() => navigate("/")}>Back to Home</button>
+            <button className="back-home-button" onClick={() => navigate("/")}>Back to Home</button>
             <h2 style={{ color: "white", marginBottom : "30px"}}>Split Expenses</h2>
 
             <SplitExpenseHeader

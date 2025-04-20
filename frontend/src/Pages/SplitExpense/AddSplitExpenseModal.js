@@ -1,6 +1,7 @@
 // AddSplitModal.js
 import React, { useState } from "react";
 import axios from "axios";
+import { Modal, Button, Form } from "react-bootstrap";
 
 const AddSplitModal = ({ closeModal, refreshData }) => {
   const [expenseData, setExpenseData] = useState({
@@ -123,73 +124,105 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <h3>Add Split Expense</h3>
-        <form onSubmit={handleSubmit}>
-          <label>Title:</label>
-          <input type="text" name="title" value={expenseData.title} onChange={handleInputChange} required />
+    <Modal show onHide={closeModal} centered>
+      <Modal.Header closeButton>
+        <Modal.Title>Add Split Expense</Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        <Form onSubmit={handleSubmit}>
+          <Form.Group className="mb-3">
+            <Form.Label>Title</Form.Label>
+            <Form.Control
+              type="text"
+              name="title"
+              value={expenseData.title}
+              onChange={handleInputChange}
+              required
+            />
+          </Form.Group>
 
-          <label>Amount:</label>
-          <input type="number" name="amount" value={expenseData.amount} onChange={handleInputChange} required />
+          <Form.Group className="mb-3">
+            <Form.Label>Amount</Form.Label>
+            <Form.Control
+              type="number"
+              name="amount"
+              value={expenseData.amount}
+              onChange={handleInputChange}
+              required
+            />
+          </Form.Group>
 
-          <label>Add Members:</label>
-          <input
-            type="email"
-            name="searchEmail"
-            value={expenseData.searchEmail}
-            onChange={handleInputChange}
-            placeholder="Enter email"
-          />
-          <button type="button" onClick={handleSearchUser}>Search</button>
+          <Form.Group className="mb-3">
+            <Form.Label>Add Members</Form.Label>
+            <div className="d-flex">
+              <Form.Control
+                type="email"
+                name="searchEmail"
+                value={expenseData.searchEmail}
+                onChange={handleInputChange}
+                placeholder="Enter email"
+              />
+              <Button variant="outline-primary" className="ms-2" onClick={handleSearchUser}>
+                Search
+              </Button>
+            </div>
+          </Form.Group>
 
           {searchResult && (
-            <div>
+            <div className="mb-3">
               <p>Found: {searchResult.name} ({searchResult.email})</p>
-              <button type="button" onClick={handleAddMember}>Add Member</button>
+              <Button variant="success" onClick={handleAddMember}>Add Member</Button>
             </div>
           )}
 
           {errorMessage && (
-            <div>
+            <div className="mb-3">
               <p>{errorMessage}</p>
-              <button type="button" onClick={handleAddCustomEmail}>Add Manually</button>
+              <Button variant="warning" onClick={handleAddCustomEmail}>Add Manually</Button>
             </div>
           )}
 
-          <div className="selected-members">
-            <p>Added Members:</p>
+          <div className="mb-3">
+            <p><strong>Added Members:</strong></p>
             {expenseData.members.map((email, idx) => (
-              <span key={idx} className="member-tag">{email}</span>
+              <span key={idx} className="badge bg-secondary me-2">{email}</span>
             ))}
           </div>
 
-          <label>Split Type:</label>
-          <select onChange={handleSplitTypeChange}>
-            <option value="equal">Equal Split</option>
-            <option value="custom">Custom Split</option>
-          </select>
+          <Form.Group className="mb-3">
+            <Form.Label>Split Type</Form.Label>
+            <Form.Select onChange={handleSplitTypeChange}>
+              <option value="equal">Equal Split</option>
+              <option value="custom">Custom Split</option>
+            </Form.Select>
+          </Form.Group>
 
           {!isEqualSplit && (
-            <div className="custom-split">
+            <div className="mb-3">
               {expenseData.members.map((member, idx) => (
-                <div key={member}>
-                  <label>{member} owes:</label>
-                  <input
+                <Form.Group className="mb-2" key={member}>
+                  <Form.Label>{member} owes:</Form.Label>
+                  <Form.Control
                     type="number"
                     value={splitAmounts[member] || ""}
                     onChange={(e) => handleCustomAmountChange(member, e.target.value)}
                   />
-                </div>
+                </Form.Group>
               ))}
             </div>
           )}
 
-          <button type="submit">Add Expense</button>
-          <button type="button" onClick={closeModal}>Cancel</button>
-        </form>
-      </div>
-    </div>
+          <div className="d-flex justify-content-end">
+            <Button variant="secondary" onClick={closeModal} className="me-2">
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit">
+              Add Expense
+            </Button>
+          </div>
+        </Form>
+      </Modal.Body>
+    </Modal>
   );
 };
 

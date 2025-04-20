@@ -1,6 +1,7 @@
 // SettleModal.js
 import React from "react";
 import axios from "axios";
+import { Modal, Button, Form } from "react-bootstrap";
 import { toast } from "react-toastify";
 
 const SettleModal = ({ expense, settleAmount, setSettleAmount, onClose, onSettle }) => {
@@ -29,21 +30,28 @@ const SettleModal = ({ expense, settleAmount, setSettleAmount, onClose, onSettle
   );
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <h3>Settle Up: {expense.title}</h3>
-        <p>Total Amount: ${expense.amount}</p>
-        <p>Your Share: ${userShare?.amountOwed || "0.00"}</p>
-        <input
-          type="number"
-          value={settleAmount}
-          onChange={(e) => setSettleAmount(parseFloat(e.target.value) || 0)}
-          placeholder="Enter amount to settle"
-        />
-        <button onClick={handleSettleUp}>Confirm Payment</button>
-        <button onClick={onClose}>Cancel</button>
-      </div>
-    </div>
+    <Modal show onHide={onClose} centered>
+      <Modal.Header closeButton>
+        <Modal.Title>Settle Up: {expense.title}</Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        <p><strong>Total Amount:</strong> ${expense.amount}</p>
+        <p><strong>Your Share:</strong> ${userShare?.amountOwed || "0.00"}</p>
+        <Form.Group controlId="settleAmount">
+          <Form.Label>Enter amount to settle</Form.Label>
+          <Form.Control
+            type="number"
+            value={settleAmount}
+            onChange={(e) => setSettleAmount(parseFloat(e.target.value) || 0)}
+            placeholder="Amount"
+          />
+        </Form.Group>
+      </Modal.Body>
+      <Modal.Footer>
+        <Button variant="secondary" onClick={onClose}>Cancel</Button>
+        <Button variant="primary" onClick={handleSettleUp}>Confirm Payment</Button>
+      </Modal.Footer>
+    </Modal>
   );
 };
 
