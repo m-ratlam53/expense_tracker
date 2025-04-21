@@ -31,7 +31,7 @@ const ModelForm = ({transaction, onClose, isShow}) => {
 
   return (
     <div>
-      <Modal show={isShow} onHide={handleClose} centered>
+      <Modal show={isShow} onHide={handleClose} size="md">
         <Modal.Header closeButton>
           <Modal.Title>Update Transaction Details</Modal.Title>
         </Modal.Header>

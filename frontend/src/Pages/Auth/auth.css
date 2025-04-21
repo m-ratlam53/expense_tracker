@@ -12,6 +12,7 @@
     display: flex;
     align-items: center;
     position: relative;
+    width: 50%;
   }
   
   .password-field input {

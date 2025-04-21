@@ -11,6 +11,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import { loginAPI } from "../../utils/ApiRequest";
+import "frontend/public/logo.jpg";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -149,80 +150,92 @@ const Login = () => {
         className="mt-5"
         style={{ position: "relative", zIndex: "2 !important" }}
       >
-        <Row>
-          <Col md={{ span: 6, offset: 3 }}>
-            <h1 className="text-center mt-5">
-              <AccountBalanceWalletIcon
-                sx={{ fontSize: 40, color: "white" }}
-                className="text-center"
-              />
-            </h1>
-            <h2 className="text-white text-center ">Login</h2>
-            <Form>
-              <Form.Group controlId="formBasicEmail" className="mt-3">
-                <Form.Label className="text-white">Email address</Form.Label>
-                <Form.Control
-                  type="email"
-                  placeholder="Enter email"
-                  name="email"
-                  onChange={handleChange}
-                  value={values.email}
+          <Row>
+          <h1 className="text-center mt-5">
+                <AccountBalanceWalletIcon
+                  sx={{ fontSize: 40, color: "white" }}
+                  className="text-center"
                 />
-              </Form.Group>
-
-              <Form.Group controlId="formBasicPassword" className="mt-3">
-                  <Form.Label className="text-white">Password</Form.Label>
+              </h1>
+              <h1 className="text-center text-white">Welcome to Expense Management System</h1>
+              <h2 className="text-white text-center ">Login</h2>
+          </Row>
+          <Row>
+            <Col>
+            <img
+                src="./logo.jpg"
+                alt="Logo"
+                style={{ height: "330px",marginLeft: "200px"}} />
+            </Col>
+            <Col>
+              
+              <Form>
+                <Form.Group controlId="formBasicEmail" className="mt-3" >
+                  <Form.Label className="text-white">Email address</Form.Label>
                   <div className="password-field">
-                    <Form.Control
-                      type={showPassword ? "text" : "password"}
-                      name="password"
-                      placeholder="Password"
-                      onChange={handleChange}
-                      value={values.password}
-                    />
-                    <button
-                      type="button"
-                      className="toggle-password"
-                      onClick={() => setShowPassword(!showPassword)}
-                    >
-                      {showPassword ? <FaEyeSlash /> : <FaEye />}
-                    </button>
+                  <Form.Control
+                    type="email"
+                    placeholder="Enter email"
+                    name="email"
+                    onChange={handleChange}
+                    value={values.email}
+                  />
                   </div>
                 </Form.Group>
 
-                <div
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexDirection: "column",
-                  }}
-                  className="mt-4"
-                >
-                <Link to="/forgotPassword" className="text-white lnk">
-                  Forgot Password?
-                </Link>
+                <Form.Group controlId="formBasicPassword" className="mt-3">
+                    <Form.Label className="text-white">Password</Form.Label>
+                    <div className="password-field">
+                      <Form.Control
+                        type={showPassword ? "text" : "password"}
+                        name="password"
+                        placeholder="Password"
+                        onChange={handleChange}
+                        value={values.password}
+                      />
+                      <button
+                        type="button"
+                        className="toggle-password"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? <FaEyeSlash /> : <FaEye />}
+                      </button>
+                    </div>
+                  </Form.Group>
 
-                <Button
-                  type="submit"
-                  className=" text-center mt-3 btnStyle"
-                  onClick={!loading ? handleSubmit : null}
-                  disabled={loading}
-                >
-                  {loading ? "Signin…" : "Login"}
-                </Button>
-
-                <p className="mt-3" style={{ color: "#9d9494" }}>
-                  Don't Have an Account?{" "}
-                  <Link to="/register" className="text-white lnk">
-                    Register
+                  <div
+                    style={{
+                      width: "45%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexDirection: "column",
+                    }}
+                    className="mt-4"
+                  >
+                  <Link to="/forgotPassword" className="text-white lnk">
+                    Forgot Password?
                   </Link>
-                </p>
-              </div>
-            </Form>
-          </Col>
-        </Row>
+
+                  <Button
+                    type="submit"
+                    className=" text-center mt-3 btnStyle"
+                    onClick={!loading ? handleSubmit : null}
+                    disabled={loading}
+                  >
+                    {loading ? "Signin…" : "Login"}
+                  </Button>
+
+                  <p className="mt-3" style={{ color: "#9d9494" }}>
+                    Don't Have an Account?{" "}
+                    <Link to="/register" className="text-white lnk">
+                      Register
+                    </Link>
+                  </p>
+                </div>
+              </Form>
+            </Col>
+          </Row>
         <ToastContainer />
       </Container>
     </div>
