@@ -50,3 +50,5 @@ cron.schedule("0 8 * * *", async () => {
 });
 
 console.log("📅 Due date reminder cron job started...");
+
+export default sendReminderEmail;
