@@ -4,8 +4,7 @@
     padding: 20px;
   }
   
-  .split-expense-button,
-  .back-home-button {
+  .split-expense-button{
     background-color: #007bff;
     color: white;
     padding: 8px 13px;
@@ -15,12 +14,27 @@
     font-size: 15px;
     transition: 0.3s;
   }
+
+  .back-home-button {
+    background-color:transparent;
+    color: white;
+    border-color: transparent;
+    padding: 8px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.3s;
+    margin-left: 10px;
+  }
   
-  .split-expense-button:hover,
-  .back-home-button:hover {
+  .split-expense-button:hover{
     background-color: #0056b3;
   }
   
+  .back-home-button:hover {
+    border-color: #f8f9fa;
+  }
+
   .expense-summary {
     background-color: #f8f9fa;
     padding: 15px;
@@ -39,20 +53,20 @@
   }
   
   .pending-card {
-    border-left: 5px solid #ffc107;
+    border-left: 5px solid #ff0000;
   }
   
   .settled-card {
-    border-left: 5px solid #28a745;
+    border-left: 5px solid #18b43c;
   }
   
   .pending-amount {
-    color: #ffc107;
+    color: #ff0000;
     font-weight: bold;
   }
   
   .settled-label {
-    color: #28a745;
+    color: #00ff3c;
     font-weight: bold;
   }
   
