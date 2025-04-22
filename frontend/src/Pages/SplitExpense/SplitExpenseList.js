@@ -22,9 +22,9 @@ const ExpenseList = ({ splitExpenses, filter, searchQuery, userId, onSettleClick
 
   return (
     <>
-      {filter === "pending" && expensesToRender.length > 0 && (
+      {(filter === "pending" || filter === "all") && expensesToRender.length > 0 && (
         <>
-          <h3 className="pending-header">Pending Expenses</h3>
+          <h3 className="pending-header text-white">Pending Expenses</h3>
           <ul className="expense-list pending">
             {expensesToRender.map((expense) => (
               <ExpenseCard
@@ -39,9 +39,9 @@ const ExpenseList = ({ splitExpenses, filter, searchQuery, userId, onSettleClick
         </>
       )}
 
-      {filter === "settled" && expensesToRender.length > 0 && (
+      {(filter === "settled" || filter === "all") && expensesToRender.length > 0 && (
         <>
-          <h3 className="settled-header">Settled Expenses</h3>
+          <h3 className="settled-header text-white">Settled Expenses</h3>
           <ul className="expense-list settled">
             {expensesToRender.map((expense) => (
               <ExpenseCard

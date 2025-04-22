@@ -52,11 +52,11 @@ const ExpenseCard = ({ expense, userId, type, onSettleClick }) => {
             ).map(([userIdOrEmail, userHistory]) => (
               <li key={userIdOrEmail}>
                 <strong>{userHistory.email}</strong>
-                <span> (Total Paid: ${userHistory.totalPaid.toFixed(2)})</span>
+                <span> (Total Paid: {userHistory.totalPaid.toFixed(2)})</span>
                 <ul>
                   {userHistory.payments.map((payment, index) => (
                     <li key={index}>
-                      Paid ${payment.amountPaid} on {new Date(payment.settledAt).toLocaleDateString()}
+                      Paid {payment.amountPaid} on {new Date(payment.settledAt).toLocaleDateString()}
                     </li>
                   ))}
                 </ul>

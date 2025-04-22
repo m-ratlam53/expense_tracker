@@ -13,6 +13,7 @@ import ExpenseList from "./SplitExpenseList";
 import AddSplitModal from "./AddSplitExpenseModal";
 import SettleModal from "./SettleModal";
 import "./SplitExpense.css";
+import { BiArrowBack } from "react-icons/bi";
 
 const SplitExpensePage = () => {
   const navigate = useNavigate();
@@ -50,13 +51,13 @@ const SplitExpensePage = () => {
   return (
     <>
       <Header />
+      <button className="back-home-button mb-3" style={{ position: "relative", zIndex: "2 !important" }} onClick={() => navigate("/")}><BiArrowBack className="me-2 fs-4" /></button>
       <ToastContainer />
       {isLoading ? (
         <Spinner />
       ) : (
         <Container style={{ position: "relative", zIndex: "2 !important" }} className="mt-3">
           <div className="split-expense-container">
-            <button className="back-home-button" onClick={() => navigate("/")}>Back to Home</button>
             <h2 style={{ color: "white", marginBottom : "30px"}}>Split Expenses</h2>
 
             <SplitExpenseHeader
