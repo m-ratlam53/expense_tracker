@@ -43,10 +43,12 @@ const Home = () => {
   const [editTxn, setEditTxn] = useState(null);
 
   const handleStartChange = (date) => {
+    console.log("Start Date =>", startDate, "| Type:", typeof startDate);
     setStartDate(date);
   };
   
   const handleEndChange = (date) => {
+    console.log("End Date =>", endDate, "| Type:", typeof endDate);
     setEndDate(date);
   };
   
@@ -152,12 +154,8 @@ const handleChangeFrequency = (e) => {
   const handleDelete = async (id) => {
     try {
       setLoading(true);
-      console.log("Deleting ID:", id);
-
       const { data } = await axios.post(`${deleteTransactions}/${id}`, { 
         userId: cUser._id });
-      console.log("Delete API response:", data);
-
       if (data.success) {
         toast.success("Transaction deleted", toastOptions);
         setRefresh(!refresh);
@@ -238,7 +236,7 @@ const handleChangeFrequency = (e) => {
                   <Form.Select name="type" value={type} onChange={handleSetType}>
                     <option value="all">All</option>
                     <option value="expense">Expense</option>
-                    <option value="income">Income</option>
+                    <option value="Income">Income</option>
                   </Form.Select>
                 </Form.Group>
               </div>

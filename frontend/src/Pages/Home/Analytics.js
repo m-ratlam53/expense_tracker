@@ -135,16 +135,16 @@ const Analytics = ({ transactions }) => {
               </div>
               <div className="card-body">
                 {categories.map(category => {
-                  const income = transactions.filter(transaction => transaction.transactionType === "Income" && transaction.category === category).reduce((acc, transaction) => acc + transaction.amount, 0)
+                  const Income = transactions.filter(transaction => transaction.transactionType === "Income" && transaction.category === category).reduce((acc, transaction) => acc + transaction.amount, 0)
                   
-                  const incomePercent = (income/ totalTurnOver) * 100;
+                  const IncomePercent = (Income/ totalTurnOver) * 100;
 
  
 
                   return(
                     <>
-                    {income > 0 &&
-                      (<LineProgressBar label={category} percentage={incomePercent.toFixed(0)} lineColor={colors[category]} />)
+                    {Income > 0 &&
+                      (<LineProgressBar label={category} percentage={IncomePercent.toFixed(0)} lineColor={colors[category]} />)
 
                     }
                     </>
