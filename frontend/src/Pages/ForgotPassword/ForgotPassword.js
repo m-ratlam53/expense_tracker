@@ -16,7 +16,7 @@ const ForgotPassword = () => {
     setLoading(true);
 
     try {
-      await axios.post("/api/auth/send-otp", { email });
+      await axios.post("https://spendwise-8rk4.onrender.com/api/auth/send-otp", { email });
       setMsg("OTP sent! Check your email.");
       localStorage.setItem("resetEmail", email);
       sessionStorage.setItem("canAccessOtp", "true");

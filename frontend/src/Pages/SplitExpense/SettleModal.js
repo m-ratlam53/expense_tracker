@@ -10,7 +10,7 @@ const SettleModal = ({ expense, settleAmount, setSettleAmount, onClose, onSettle
   const handleSettleUp = async () => {
     if (!expense || settleAmount <= 0) return;
     try {
-      await axios.post("http://localhost:5000/api/split-expense/settle-up", {
+      await axios.post("https://spendwise-8rk4.onrender.com/api/split-expense/settle-up", {
         expenseId: expense._id,
         userId,
         amountPaid: settleAmount,

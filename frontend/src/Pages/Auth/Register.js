@@ -12,7 +12,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import axios from "axios";
 import "frontend/public/logo.jpg";
 
-const registerAPI = "http://localhost:5000/api/auth/register"; // Ensure this is the correct URL
+const registerAPI = "https://spendwise-8rk4.onrender.com/api/auth/register"; // Ensure this is the correct URL
 
 const Register = () => {
   const [showPassword, setShowPassword] = useState(false);

@@ -22,7 +22,7 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
   const handleSearchUser = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/auth/search-user?email=${expenseData.searchEmail}`
+        `hhttps://spendwise-8rk4.onrender.com/api/auth/search-user?email=${expenseData.searchEmail}`
       );
       setSearchResult(response.data);
       setErrorMessage("");
@@ -115,7 +115,7 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
     };
 
     try {
-      await axios.post("http://localhost:5000/api/split-expense/add", payload);
+      await axios.post("https://spendwise-8rk4.onrender.com/api/split-expense/add", payload);
       refreshData();
       closeModal();
     } catch (err) {

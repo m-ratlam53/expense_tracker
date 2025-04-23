@@ -33,7 +33,7 @@ const SplitExpensePage = () => {
   const fetchSplitExpenses = async (userId) => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/split-expense/${userId}`
+        `https://spendwise-8rk4.onrender.com/api/split-expense/${userId}`
       );
       if (response.data) {
         const activeExpenses = response.data.filter(

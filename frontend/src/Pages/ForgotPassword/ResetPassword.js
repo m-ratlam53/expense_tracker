@@ -15,7 +15,7 @@ const ResetPassword = () => {
   const handleReset = async (e) => {
     e.preventDefault();
     try {
-      await axios.post("/api/auth/reset-password", {
+      await axios.post("https://spendwise-8rk4.onrender.com/api/auth/reset-password", {
         email,
         otp,
         newPassword,

@@ -13,7 +13,7 @@ const VerifyOTP = () => {
   const handleVerify = async (e) => {
     e.preventDefault();
     try {
-      await axios.post("/api/auth/verify-otp", { email, otp });
+      await axios.post("https://spendwise-8rk4.onrender.com/api/auth/verify-otp", { email, otp });
       setMsg("OTP Verified!");
       localStorage.setItem("otp", otp);
       sessionStorage.setItem("canAccessReset", "true");
