@@ -15,7 +15,7 @@ const TransactionCard = ({ transaction, onEdit, onDelete }) => {
   } = transaction;
 
   return (
-    <div className={`transaction-card-box w-100 ${transactionType === "Income" ? "income-card" : "expense-card"}`}>
+    <div className={`transaction-card-box w-100 ${transactionType === "Income" ? "Income-card" : "expense-card"}`}>
       <div className="transaction-card-content">
         <div className="d-flex justify-content-between align-items-start mb-2">
           <h5 className="transaction-card-title mb-0">{title} - ₹{amount}</h5>
