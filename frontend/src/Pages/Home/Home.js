@@ -2,20 +2,20 @@
 import React, { useEffect, useState } from "react";
 import Header from "../../components/Header";
 import { useNavigate } from "react-router-dom";
-import { Button, Form, Container } from "react-bootstrap";
+import { Button, Form, Container, Row} from "react-bootstrap";
 import "./home.css";
-import { addTransaction, getTransactions } from "../../utils/ApiRequest";
+import { addTransaction, getTransactions, deleteTransactions, editTransactions} from "../../utils/ApiRequest";
 import axios from "axios";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Spinner from "../../components/Spinner";
-import TableData from "./TableData";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import Analytics from "./Analytics";
 import ModelForm from "./ModelForm";
+import TransactionCard from "./TransactionCard";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -40,10 +40,20 @@ const Home = () => {
   const [endDate, setEndDate] = useState(null);
   const [view, setView] = useState("table");
   const [show, setShow] = useState(false);
+  const [editTxn, setEditTxn] = useState(null);
 
-  const handleStartChange = (date) => setStartDate(date);
-  const handleEndChange = (date) => setEndDate(date);
-  const handleClose = () => setShow(false);
+  const handleStartChange = (date) => {
+    setStartDate(date);
+  };
+  
+  const handleEndChange = (date) => {
+    setEndDate(date);
+  };
+  
+  const handleClose = () => {
+    setShow(false);
+    setEditTxn(null);
+  };
   const handleShow = () => setShow(true);
 
   useEffect(() => {
@@ -62,8 +72,28 @@ const Home = () => {
     avatarFunc();
   }, [navigate]);
 
-  const handleChangeFrequency = (e) => setFrequency(e.target.value);
-  const handleSetType = (e) => setType(e.target.value);
+  const [values, setValues] = useState({
+    title: "",
+    amount: "",
+    description: "",
+    category: "",
+    date: "",
+    transactionType: "",
+  });
+
+
+  const handleChange = (e) => {
+    setValues({ ...values, [e.target.name]: e.target.value });
+  };
+
+const handleChangeFrequency = (e) => {
+    setFrequency(e.target.value);
+  };
+  
+  const handleSetType = (e) => {
+    setType(e.target.value);
+  };
+  
   const handleReset = () => {
     setType("all");
     setStartDate(null);
@@ -71,30 +101,69 @@ const Home = () => {
     setFrequency("7");
   };
 
-  const handleSubmit = async (values) => {
-    const { title, amount, description, category, date, transactionType } = values;
-
+  const handleSubmit = async (formValues) => {
+    const { title, amount, description, category, date, transactionType } = formValues;
+  
     if (!title || !amount || !description || !category || !date || !transactionType) {
       toast.error("Please enter all the fields", toastOptions);
       return;
     }
-
+  
     try {
       setLoading(true);
-      const { data } = await axios.post(addTransaction, {
-        ...values,
-        userId: cUser._id,
-      });
-      if (data.success) {
-        toast.success(data.message, toastOptions);
-        setRefresh(!refresh);
+  
+      if (editTxn) {
+        // Edit Mode
+        const { data } = await axios.put(`${editTransactions}/${editTxn._id}`, {
+          ...formValues,
+        });
+  
+        if (data.success) {
+          toast.success("Transaction updated", toastOptions);
+        } else {
+          toast.error("Update failed", toastOptions);
+        }
       } else {
-        toast.error(data.message, toastOptions);
+        // Add Mode
+        const { data } = await axios.post(addTransaction, {
+          ...formValues,
+          userId: cUser._id,
+        });
+  
+        if (data.success) {
+          toast.success(data.message, toastOptions);
+        } else {
+          toast.error(data.message, toastOptions);
+        }
       }
+  
+      setRefresh((prev) => !prev);
+      setShow(false);
+      setEditTxn(null);
+  
     } catch (error) {
       toast.error("Something went wrong", toastOptions);
     } finally {
-      setShow(false);
+      setLoading(false);
+    }
+  };
+  
+
+  const handleDelete = async (id) => {
+    try {
+      setLoading(true);
+      console.log("Deleting ID:", id);
+
+      const { data } = await axios.post(deleteTransactions, { transactionId: id });
+      console.log("Delete API response:", data);
+
+      if (data.success) {
+        toast.success("Transaction deleted", toastOptions);
+        setRefresh(!refresh);
+      }
+    } catch (err) {
+      toast.error("Something went wrong", toastOptions);
+    } finally {
       setLoading(false);
     }
   };
@@ -105,10 +174,10 @@ const Home = () => {
         setLoading(true);
         const { data } = await axios.post(getTransactions, {
           userId: cUser._id,
-          frequency,
-          startDate,
-          endDate,
-          type,
+          frequency: frequency,
+          startDate: startDate,
+          endDate: endDate,
+          type: type,
         });
         setTransactions(data.transactions);
       } catch (err) {
@@ -120,6 +189,27 @@ const Home = () => {
     if (cUser) fetchAllTransactions();
   }, [refresh, frequency, endDate, type, startDate, cUser]);
 
+  const handleTableClick = (e) => {
+    setView("table");
+  };
+
+  const handleChartClick = (e) => {
+    setView("chart");
+  };
+
+  useEffect(() => {
+    if (editTxn) {
+      setValues({
+        title: editTxn.title || "",
+        amount: editTxn.amount || "",
+        description: editTxn.description || "",
+        category: editTxn.category || "",
+        date: editTxn.date ? editTxn.date.slice(0, 10) : "",
+        transactionType: editTxn.transactionType || "",
+      });
+    }
+  }, [editTxn]);
+
   return (
     <>
       <Header />
@@ -127,7 +217,7 @@ const Home = () => {
         <Spinner />
       ) : (
         <>
-          <Container style={{ position: "relative", zIndex: "2 !important" }} className="mt-3">
+          <Container style={{ position: "relative", zIndex: "2 !important" }}>
             <div className="filterRow">
               <div className="text-white">
                 <Form.Group className="mb-3" controlId="formSelectFrequency">
@@ -147,7 +237,7 @@ const Home = () => {
                   <Form.Select name="type" value={type} onChange={handleSetType}>
                     <option value="all">All</option>
                     <option value="expense">Expense</option>
-                    <option value="Income">Income</option>
+                    <option value="income">Income</option>
                   </Form.Select>
                 </Form.Group>
               </div>
@@ -155,12 +245,12 @@ const Home = () => {
               <div className="text-white iconBtnBox">
                 <FormatListBulletedIcon
                   sx={{ cursor: "pointer" }}
-                  onClick={() => setView("table")}
+                  onClick={handleTableClick}
                   className={`${view === "table" ? "iconActive" : "iconDeactive"}`}
                 />
                 <BarChartIcon
                   sx={{ cursor: "pointer" }}
-                  onClick={() => setView("chart")}
+                  onClick={handleChartClick}
                   className={`${view === "chart" ? "iconActive" : "iconDeactive"}`}
                 />
               </div>
@@ -176,6 +266,8 @@ const Home = () => {
                 isShow={show}
                 handleClose={handleClose}
                 handleSubmit={handleSubmit}
+                handleChange={handleChange}
+                transaction={editTxn}
               />
             </div>
 
@@ -196,7 +288,23 @@ const Home = () => {
               <Button variant="primary" onClick={handleReset}>Reset Filter</Button>
             </div>
 
-            {view === "table" ? <TableData data={transactions} user={cUser} /> : <Analytics transactions={transactions} user={cUser} />}
+            {view === "table" ? (
+              <Row >
+                {transactions.map((txn) => (
+                    <TransactionCard
+                      key={txn._id}
+                      transaction={txn}
+                      onEdit={() => {
+                        setEditTxn(txn);
+                        setShow(true);
+                      }}
+                      onDelete={() => handleDelete(txn._id)}
+                    />
+                ))}
+              </Row>
+            ) : (
+              <Analytics transactions={transactions} user={cUser} />
+            )}
 
             <ToastContainer />
           </Container>
