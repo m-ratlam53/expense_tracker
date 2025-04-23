@@ -154,7 +154,8 @@ const handleChangeFrequency = (e) => {
       setLoading(true);
       console.log("Deleting ID:", id);
 
-      const { data } = await axios.post(deleteTransactions, { transactionId: id });
+      const { data } = await axios.post(`${deleteTransactions}/${id}`, { 
+        userId: cUser._id });
       console.log("Delete API response:", data);
 
       if (data.success) {
