@@ -30,6 +30,7 @@ connectDB();
 
 const allowedOrigins = [
   "http://localhost:3000", 
+  "https://spend-wise-r929.onrender.com"
 ];
 
 // Middleware
