@@ -314,7 +314,7 @@ export const updateTransactionController = async (req, res) => {
     if (transactionType === "Expense") {
       transactionElement.dueDate = dueDate || null;
     } else {
-      transactionElement.dueDate = null; // Remove due date if type is changed to Credit
+      transactionElement.dueDate = null; // Remove due date if type is changed to Income
     }
 
     await transactionElement.save();

@@ -1,5 +1,6 @@
 // ExpenseList.js
 import React from "react";
+import { Row, Col } from "react-bootstrap";
 import ExpenseCard from "./SplitExpenseCard";
 
 const ExpenseList = ({ splitExpenses, filter, searchQuery, userId, onSettleClick }) => {
@@ -10,23 +11,61 @@ const ExpenseList = ({ splitExpenses, filter, searchQuery, userId, onSettleClick
     expense.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const expensesToRender = filteredExpenses.filter((expense) => {
+  const splitOnly = filteredExpenses.filter(
+    (expense) => expense.members && expense.members.length > 1
+  );
+
+  const pendingExpenses = splitOnly.filter((expense) => {
     const userShare = expense.members.find(
       (m) => m.user?._id === userId || m.email === userEmail
     );
+    return userShare?.amountOwed > 0;
+  });
 
-    if (filter === "pending") return userShare?.amountOwed > 0;
-    if (filter === "settled") return userShare?.amountOwed === 0;
-    return true;
+  const settledExpenses = splitOnly.filter((expense) => {
+    const userShare = expense.members.find(
+      (m) => m.user?._id === userId || m.email === userEmail
+    );
+    return userShare?.amountOwed === 0;
   });
 
   return (
     <>
-      {(filter === "pending" || filter === "all") && expensesToRender.length > 0 && (
+      {filter === "all" ? (
+        <Row className="g-4 align-items-start">
+          <Col md={6}>
+            <h3 className="pending-header text-white">Pending Expenses</h3>
+            <ul className="expense-list pending">
+              {pendingExpenses.map((expense) => (
+                <ExpenseCard
+                  key={expense._id}
+                  expense={expense}
+                  userId={userId}
+                  type="pending"
+                  onSettleClick={onSettleClick}
+                />
+              ))}
+            </ul>
+          </Col>
+          <Col md={6}>
+            <h3 className="settled-header text-white">Settled Expenses</h3>
+            <ul className="expense-list settled">
+              {settledExpenses.map((expense) => (
+                <ExpenseCard
+                  key={expense._id}
+                  expense={expense}
+                  userId={userId}
+                  type="settled"
+                />
+              ))}
+            </ul>
+          </Col>
+        </Row>
+      ) : filter === "pending" && pendingExpenses.length > 0 ? (
         <>
           <h3 className="pending-header text-white">Pending Expenses</h3>
           <ul className="expense-list pending">
-            {expensesToRender.map((expense) => (
+            {pendingExpenses.map((expense) => (
               <ExpenseCard
                 key={expense._id}
                 expense={expense}
@@ -37,13 +76,11 @@ const ExpenseList = ({ splitExpenses, filter, searchQuery, userId, onSettleClick
             ))}
           </ul>
         </>
-      )}
-
-      {(filter === "settled" || filter === "all") && expensesToRender.length > 0 && (
+      ) : filter === "settled" && settledExpenses.length > 0 ? (
         <>
           <h3 className="settled-header text-white">Settled Expenses</h3>
           <ul className="expense-list settled">
-            {expensesToRender.map((expense) => (
+            {settledExpenses.map((expense) => (
               <ExpenseCard
                 key={expense._id}
                 expense={expense}
@@ -53,9 +90,7 @@ const ExpenseList = ({ splitExpenses, filter, searchQuery, userId, onSettleClick
             ))}
           </ul>
         </>
-      )}
-
-      {expensesToRender.length === 0 && (
+      ) : (
         <p className="no-expenses">No {filter} expenses found.</p>
       )}
     </>
