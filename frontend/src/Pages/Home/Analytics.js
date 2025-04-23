@@ -12,7 +12,7 @@ import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 const Analytics = ({ transactions }) => {
   const TotalTransactions = transactions.length;
   const totalIncomeTransactions = transactions.filter(
-    (item) => item.transactionType === "credit"
+    (item) => item.transactionType === "Income"
   );
   const totalExpenseTransactions = transactions.filter(
     (item) => item.transactionType === "expense"
@@ -30,7 +30,7 @@ const Analytics = ({ transactions }) => {
     0
   );
   const totalTurnOverIncome = transactions
-    .filter((item) => item.transactionType === "credit")
+    .filter((item) => item.transactionType === "Income")
     .reduce((acc, transaction) => acc + transaction.amount, 0);
   const totalTurnOverExpense = transactions
     .filter((item) => item.transactionType === "expense")
@@ -135,7 +135,7 @@ const Analytics = ({ transactions }) => {
               </div>
               <div className="card-body">
                 {categories.map(category => {
-                  const income = transactions.filter(transaction => transaction.transactionType === "credit" && transaction.category === category).reduce((acc, transaction) => acc + transaction.amount, 0)
+                  const income = transactions.filter(transaction => transaction.transactionType === "Income" && transaction.category === category).reduce((acc, transaction) => acc + transaction.amount, 0)
                   
                   const incomePercent = (income/ totalTurnOver) * 100;
 

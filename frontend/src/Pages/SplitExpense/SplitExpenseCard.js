@@ -15,12 +15,12 @@ const ExpenseCard = ({ expense, userId, type, onSettleClick }) => {
   return (
     <li className={`expense-card ${cardClass}`}>
       <h3>
-        {expense.title} - ${expense.amount}
+        {expense.title} - ₹{expense.amount}
       </h3>
       <p>Created By: {expense.createdBy?.name || "Unknown"}</p>
       <p className={amountClass}>
         {type === "pending"
-          ? `Your Share: $${userShare?.amountOwed?.toFixed(2) || "0.00"}`
+          ? `Your Share: ₹${userShare?.amountOwed?.toFixed(2) || "0.00"}`
           : "Settled ✅"}
       </p>
 

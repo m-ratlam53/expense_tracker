@@ -219,7 +219,7 @@ const TableData = (props) => {
                                     onChange={handleChange}
                                   >
                                     <option value={editingTransaction[0].transactionType}>{editingTransaction[0].transactionType}</option>
-                                    <option value="Credit">Credit</option>
+                                    <option value="Income">Income</option>
                                     <option value="Expense">Expense</option>
                                   </Form.Select>
                                 </Form.Group>

@@ -50,6 +50,10 @@
     margin-bottom: 15px;
     list-style: none;
     background-color: #fff;
+    min-height: 200px; /* adjust as per look */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
   }
   
   .pending-card {
@@ -64,7 +68,7 @@
     color: #ff0000;
     font-weight: bold;
   }
-  
+  npm 
   .settled-label {
     color: #00ff3c;
     font-weight: bold;
@@ -78,6 +82,7 @@
     border-radius: 4px;
     margin-top: 10px;
     transition: 0.3s;
+    width: fit-content;
   }
   
   .settle-up-btn:hover {
