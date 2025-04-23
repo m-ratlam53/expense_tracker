@@ -46,28 +46,36 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+  
     const { email, password } = values;
-
+    console.log("Login payload", values);
+  
     setLoading(true);
-
-    const { data } = await axios.post(loginAPI, {
-      email,
-      password,
-    });
-
-    if (data.success === true) {
-      localStorage.setItem("userId", data.user._id);
-      localStorage.setItem("userEmail", data.user.email);
-      localStorage.setItem("user", JSON.stringify(data.user));
-      navigate("/");
-      toast.success(data.message, toastOptions);
-      setLoading(false);
-    } else {
-      toast.error(data.message, toastOptions);
+  
+    try {
+      const { data } = await axios.post(loginAPI, { email, password }, { withCredentials: true });
+  
+      if (data.success === true) {
+        localStorage.setItem("userId", data.user._id);
+        localStorage.setItem("userEmail", data.user.email);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        navigate("/");
+        toast.success(data.message, toastOptions);
+      } else {
+        toast.error(data.message, toastOptions);
+      }
+    } catch (error) {
+      // Handle 401 Unauthorized
+      if (error.response && error.response.status === 401) {
+        toast.error("Invalid email or password. Try again or reset your password.", toastOptions);
+      } else {
+        toast.error("Something went wrong. Please try again later.", toastOptions);
+      }
+    } finally {
       setLoading(false);
     }
   };
+  
 
   const particlesInit = useCallback(async (engine) => {
     // console.log(engine);

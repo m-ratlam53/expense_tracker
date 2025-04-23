@@ -136,12 +136,6 @@ export const addSplitExpense = async (req, res) => {
 };
 
 
-
-
-
-
-
-
 // Get all split expenses for a user
 export const getUserSplitExpenses = async (req, res) => {
     try {

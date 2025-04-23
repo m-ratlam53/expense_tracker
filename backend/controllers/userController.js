@@ -70,6 +70,8 @@ export const loginControllers = async (req, res, next) => {
         }
 
         const user = await User.findOne({ email });
+        // console.log("Login email:", email);
+        // console.log("User found in DB:", user);
 
         if (!user) {
             return res.status(401).json({
@@ -79,6 +81,7 @@ export const loginControllers = async (req, res, next) => {
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
+        // console.log("Password match:", isMatch);
 
         if (!isMatch) {
             return res.status(401).json({

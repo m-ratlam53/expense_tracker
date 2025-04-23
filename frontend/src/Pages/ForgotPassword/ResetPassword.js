@@ -23,6 +23,8 @@ const ResetPassword = () => {
       setMsg("Password reset successfully! Redirecting...");
       localStorage.removeItem("otp");
       localStorage.removeItem("resetEmail");
+      sessionStorage.removeItem("canAccessOtp");
+      sessionStorage.removeItem("canAccessReset");
       setTimeout(() => navigate("/login"), 1000);
     } catch (error) {
       setMsg(error.response?.data?.message || "Failed to reset password");

@@ -105,7 +105,7 @@ const Analytics = ({ transactions }) => {
           <div className="col-lg-3 col-md-6 mb-4">
             <div className="card h-100">
               <div className="card-header bg-black text-white ">
-                <span style={{ fontWeight: "bold" }}>Total TurnOver:</span>{" "}
+                <span style={{ fontWeight: "bold" }}>Overall Flow:</span>{" "}
                 {totalTurnOver}
               </div>
               <div className="card-body">

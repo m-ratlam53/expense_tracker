@@ -16,6 +16,7 @@ const VerifyOTP = () => {
       await axios.post("/api/auth/verify-otp", { email, otp });
       setMsg("OTP Verified!");
       localStorage.setItem("otp", otp);
+      sessionStorage.setItem("canAccessReset", "true");
       setTimeout(() => navigate("/reset-password"), 1000);
     } catch (error) {
       setMsg(error.response?.data?.message || "Invalid OTP");
