@@ -96,7 +96,7 @@ const SetAvatar = () => {
         }
 
         setImgURL(imgData);
-        // console.log(imgData);
+        console.log(imgData);
         setLoading(false);
       }
 

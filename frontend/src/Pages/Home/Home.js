@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Header from "../../components/Header";
 import { useNavigate } from "react-router-dom";
-import { Button, Form, Container, Row} from "react-bootstrap";
+import { Button, Form, Container, Row, Col} from "react-bootstrap";
 import "./home.css";
 import { addTransaction, getTransactions, deleteTransactions, editTransactions} from "../../utils/ApiRequest";
 import axios from "axios";
@@ -290,8 +290,8 @@ const handleChangeFrequency = (e) => {
             {view === "table" ? (
               <Row >
                 {transactions.map((txn) => (
+                    <Col key={txn._id} md={6} lg={4}>
                     <TransactionCard
-                      key={txn._id}
                       transaction={txn}
                       onEdit={() => {
                         setEditTxn(txn);
@@ -299,6 +299,7 @@ const handleChangeFrequency = (e) => {
                       }}
                       onDelete={() => handleDelete(txn._id)}
                     />
+                    </Col>
                 ))}
               </Row>
             ) : (

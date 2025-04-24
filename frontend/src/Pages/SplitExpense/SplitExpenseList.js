@@ -64,31 +64,37 @@ const ExpenseList = ({ splitExpenses, filter, searchQuery, userId, onSettleClick
       ) : filter === "pending" && pendingExpenses.length > 0 ? (
         <>
           <h3 className="pending-header text-white">Pending Expenses</h3>
-          <ul className="expense-list pending">
-            {pendingExpenses.map((expense) => (
-              <ExpenseCard
-                key={expense._id}
-                expense={expense}
-                userId={userId}
-                type="pending"
-                onSettleClick={onSettleClick}
-              />
-            ))}
-          </ul>
+          <Row className="g-4 expense-list settled">
+            {/* <ul className="expense-list pending"> */}
+              {pendingExpenses.map((expense) => (
+                <Col key={expense._id} md={6} lg={4}>
+                  <ExpenseCard
+                    expense={expense}
+                    userId={userId}
+                    type="pending"
+                    onSettleClick={onSettleClick}
+                  />
+                  </Col>
+                ))}
+                {/* </ul> */}
+          </Row>
         </>
       ) : filter === "settled" && settledExpenses.length > 0 ? (
         <>
           <h3 className="settled-header text-white">Settled Expenses</h3>
-          <ul className="expense-list settled">
-            {settledExpenses.map((expense) => (
-              <ExpenseCard
-                key={expense._id}
-                expense={expense}
-                userId={userId}
-                type="settled"
-              />
-            ))}
-          </ul>
+          <Row className="g-4 expense-list settled">
+            {/* <ul className="expense-list settled"> */}
+              {settledExpenses.map((expense) => (
+                <Col key={expense._id} md={6} lg={4}>
+                  <ExpenseCard
+                    expense={expense}
+                    userId={userId}
+                    type="settled"
+                  />
+                </Col>
+              ))}
+            {/* </ul> */}
+          </Row>
         </>
       ) : (
         <p className="no-expenses">No {filter} expenses found.</p>
