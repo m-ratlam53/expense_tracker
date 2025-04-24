@@ -130,7 +130,7 @@
 }
 
 .transaction-card-box {
-    background-color: #fff;
+    background-color: #ffffffc9;
     border: 1px solid #e0e0e0;
     border-radius: 10px;
     padding: 16px;
@@ -147,8 +147,8 @@
     border-left: 5px solid #28a745;
   }
   
-  .expense-card {
-    border-left: 5px solid #dc3545 !important;
+  .hexpense-card {
+    border-left: 5px solid #dc3545 ;
   }
   
   .transaction-card-title {

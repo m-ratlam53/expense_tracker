@@ -44,12 +44,12 @@
   }
   
   .expense-card {
-    border: 1px solid #e0e0e0;
+    border: 1px solid #e0e0e0fa;
     border-radius: 8px;
     padding: 15px;
     margin-bottom: 15px;
     list-style: none;
-    background-color: #fff;
+    background-color: #ffffffc9;
     min-height: 200px; /* adjust as per look */
     display: flex;
     flex-direction: column;
@@ -95,6 +95,7 @@
   
   .expense-list {
     padding-left: 0;
+    width: 100%;
   }
   
   .search-bar {
