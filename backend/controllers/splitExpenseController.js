@@ -26,6 +26,11 @@ const sendInviteEmail = async (email, expenseTitle, inviterName) => {
                 <a href="https://your-frontend-url.com/register" style="background:#4CAF50; padding:10px 15px; color:white; text-decoration:none; border-radius:5px;">Register Now</a>
                 <p>Best Regards,</p>
                 <p>SpendWise Team</p>`,
+                headers: {
+                    'X-Priority': '1', // High priority
+                    'X-MSMail-Priority': 'High',
+                    'Importance': 'High'
+                  }
         };
 
         await transporter.sendMail(mailOptions);
@@ -134,6 +139,12 @@ export const addSplitExpense = async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 };
+
+
+
+
+
+
 
 
 // Get all split expenses for a user
