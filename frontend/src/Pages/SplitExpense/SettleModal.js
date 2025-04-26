@@ -35,8 +35,8 @@ const SettleModal = ({ expense, settleAmount, setSettleAmount, onClose, onSettle
         <Modal.Title>Settle Up: {expense.title}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <p><strong>Total Amount:</strong> ${expense.amount}</p>
-        <p><strong>Your Share:</strong> ${userShare?.amountOwed || "0.00"}</p>
+        <p><strong>Total Amount:</strong> ₹{expense.amount}</p>
+        <p><strong>Your Share:</strong> ₹{userShare?.amountOwed || "0.00"}</p>
         <Form.Group controlId="settleAmount">
           <Form.Label>Enter amount to settle</Form.Label>
           <Form.Control

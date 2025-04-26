@@ -23,7 +23,7 @@ const sendInviteEmail = async (email, expenseTitle, inviterName) => {
             html: `<p>Hello,</p>
                 <p><strong>${inviterName}</strong> has added you to the split expense "<strong>${expenseTitle}</strong>" on SpendWise.</p>
                 <p>To track and manage your expenses, sign up on SpendWise:</p>
-                <a href="https://spend-wise-r929.onrender.com/register" style="background:#4CAF50; padding:10px 15px; color:white; text-decoration:none; border-radius:5px;">Register Now</a>
+                <a href="https://spend-wise-r929.onrender.com" style="background:#4CAF50; padding:10px 15px; color:white; text-decoration:none; border-radius:5px;">Register Now</a>
                 <p>Best Regards,</p>
                 <p>SpendWise Team</p>`,
                 headers: {
