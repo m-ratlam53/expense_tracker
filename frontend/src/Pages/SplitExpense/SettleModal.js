@@ -21,7 +21,7 @@ const SettleModal = ({ expense, settleAmount, setSettleAmount, onClose, onSettle
       onClose();
     } catch (error) {
       console.error("Error settling up:", error);
-      toast.error("Failed to settle expense!");
+      toast.error(error.response?.data?.error || "Failed to settle expense!");
     }
   };
 

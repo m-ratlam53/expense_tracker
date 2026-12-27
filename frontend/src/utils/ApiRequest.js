@@ -2,6 +2,7 @@
 const host = "https://spendwise-8rk4.onrender.com";
 export const setAvatarAPI = `${host}/api/auth/setAvatar`;
 export const registerAPI = `${host}/api/auth/register`;
+export const verifyEmailAPI = `${host}/api/auth/verify-email`;
 export const loginAPI = `${host}/api/auth/login`;
 export const addTransaction = `${host}/api/v1/addTransaction`;
 export const getTransactions = `${host}/api/v1/getTransaction`;

@@ -2,13 +2,12 @@ import "./utils/loadEnv.js"; // must stay first
 import express from "express";
 import cors from "cors";
 import { connectDB } from "./DB/Database.js";
-import bodyParser from "body-parser";
 import helmet from "helmet";
 import morgan from "morgan";
 import transactionRoutes from "./Routers/Transactions.js";
 import userRoutes from "./Routers/userRouter.js";
 import splitExpenseRouter from "./Routers/splitExpenseRouter.js";
-import "./utils/sendDueDateReminders.js";
+import { startReminders } from "./utils/sendDueDateReminders.js";
 
 console.log("Environment Variables:", {
   PORT: process.env.PORT,
@@ -25,7 +24,7 @@ const app = express();
 
 const port = process.env.PORT;
 
-connectDB();
+connectDB().then(startReminders);
 
 const allowedOrigins = [
   "http://localhost:3000", 
@@ -45,8 +44,6 @@ app.use(
 app.use(helmet());
 app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" }));
 app.use(morgan("dev"));
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: false }));
 
 // Router
 app.use("/api/v1", transactionRoutes);

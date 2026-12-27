@@ -13,6 +13,7 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
   });
   const [searchResult, setSearchResult] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [isEqualSplit, setIsEqualSplit] = useState(true);
   const [splitAmounts, setSplitAmounts] = useState({});
 
@@ -62,7 +63,7 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
   const handleCustomAmountChange = (email, value) => {
     setSplitAmounts((prev) => ({
       ...prev,
-      [email]: Number(value) || 0,
+      [email]: value,
     }));
   };
 
@@ -74,45 +75,37 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
     const amountNumber = Number(expenseData.amount);
 
     if (!userId || !userEmail || isNaN(amountNumber) || amountNumber <= 0 || expenseData.members.length === 0) {
-      alert("Please fill all fields correctly.");
+      setSubmitError("Enter an amount above zero and add at least one member.");
       return;
     }
 
-    let totalAssigned = 0;
-    let customSplitData = {};
+    // Work in paise (whole numbers) to avoid decimal rounding errors
+    let customSplit;
+    if (!isEqualSplit) {
+      const toPaise = (rupees) => Math.round(Number(rupees || 0) * 100);
+      customSplit = Object.fromEntries(
+        expenseData.members.map((email) => [email, toPaise(splitAmounts[email]) / 100])
+      );
+      const assigned = expenseData.members.reduce((sum, email) => sum + toPaise(splitAmounts[email]), 0);
+      const remaining = toPaise(amountNumber) - assigned;
 
-    const membersData = expenseData.members.map((memberEmail) => {
-      let amountOwed = isEqualSplit
-        ? (amountNumber / expenseData.members.length).toFixed(2)
-        : (splitAmounts[memberEmail] || 0).toFixed(2);
-
-      totalAssigned += Number(amountOwed);
-      customSplitData[memberEmail] = Number(amountOwed);
-
-      return {
-        email: memberEmail,
-        amountOwed: Number(amountOwed),
-      };
-    });
-
-    const remainingAmount = amountNumber - totalAssigned;
-    const loggedInUserIndex = membersData.findIndex((m) => m.email === userEmail);
-    if (remainingAmount !== 0) {
-      if (loggedInUserIndex !== -1) {
-        membersData[loggedInUserIndex].amountOwed += remainingAmount;
-        customSplitData[userEmail] = membersData[loggedInUserIndex].amountOwed;
-      } else {
-        membersData.push({ email: userEmail, amountOwed: remainingAmount });
-        customSplitData[userEmail] = remainingAmount;
+      if (remaining < 0) {
+        setSubmitError(`The shares add up to ₹${(assigned / 100).toFixed(2)}, more than the total.`);
+        return;
       }
+      if (remaining > 0 && expenseData.members.includes(userEmail)) {
+        setSubmitError(`₹${(remaining / 100).toFixed(2)} of the total isn't assigned to anyone.`);
+        return;
+      }
+      if (remaining > 0) customSplit[userEmail] = remaining / 100; // the rest is your share
     }
 
     const payload = {
       title: expenseData.title,
       amount: amountNumber,
       isEqualSplit,
-      members: membersData,
-      customSplit: isEqualSplit ? undefined : customSplitData,
+      members: expenseData.members.map((email) => ({ email })),
+      customSplit,
     };
 
     try {
@@ -120,7 +113,7 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
       refreshData();
       closeModal();
     } catch (err) {
-      console.error("Failed to add expense:", err);
+      setSubmitError(err.response?.data?.error || "Failed to add expense. Please try again.");
     }
   };
 
@@ -147,6 +140,8 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
             <Form.Control
               type="number"
               name="amount"
+              min="0.01"
+              step="0.01"
               value={expenseData.amount}
               onChange={handleInputChange}
               required
@@ -205,13 +200,18 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
                   <Form.Label className="text-break">{member} owes:</Form.Label>
                   <Form.Control
                     type="number"
-                    value={splitAmounts[member] || ""}
+                    min="0"
+                    step="0.01"
+                    value={splitAmounts[member] ?? ""}
                     onChange={(e) => handleCustomAmountChange(member, e.target.value)}
                   />
                 </Form.Group>
               ))}
             </div>
           )}
+
+          {!isEqualSplit && <p className="text-muted small">Anything left over is your share.</p>}
+          {submitError && <p className="text-danger" role="alert">{submitError}</p>}
 
           <div className="d-flex justify-content-end">
             <Button variant="secondary" onClick={closeModal} className="me-2">

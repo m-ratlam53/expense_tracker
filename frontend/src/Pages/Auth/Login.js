@@ -12,13 +12,14 @@ import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import { getCurrentUser, saveSession } from "../../utils/session";
 import { loginAPI } from "../../utils/ApiRequest";
-import "frontend/public/logo.jpg";
+import VerifyEmail from "../../components/VerifyEmail";
 
 const Login = () => {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
   useEffect(() => {
     if (getCurrentUser()) {
       navigate("/");
@@ -45,6 +46,12 @@ const Login = () => {
     setValues({ ...values, [e.target.name]: e.target.value });
   };
 
+  const finishLogin = (data) => {
+    saveSession(data.user, data.token);
+    navigate("/");
+    toast.success(data.message, toastOptions);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
   
@@ -56,15 +63,14 @@ const Login = () => {
       const { data } = await axios.post(loginAPI, { email, password }, { withCredentials: true });
   
       if (data.success === true) {
-        saveSession(data.user, data.token);
-        navigate("/");
-        toast.success(data.message, toastOptions);
+        finishLogin(data);
       } else {
         toast.error(data.message, toastOptions);
       }
     } catch (error) {
-      // Handle 401 Unauthorized
-      if (error.response && error.response.status === 401) {
+      if (error.response?.data?.needsVerification) {
+        setNeedsVerification(true);
+      } else if (error.response && error.response.status === 401) {
         toast.error("Invalid email or password. Try again or reset your password.", toastOptions);
       } else {
         toast.error("Something went wrong. Please try again later.", toastOptions);
@@ -174,6 +180,9 @@ const Login = () => {
                 className="auth-logo" />
             </Col>
             <Col xs={12} md={6}>
+              {needsVerification ? (
+                <VerifyEmail email={values.email} password={values.password} onVerified={finishLogin} />
+              ) : (
               <Form className="auth-form">
                 <Form.Group controlId="formBasicEmail" className="mt-3" >
                   <Form.Label className="text-white">Email address</Form.Label>
@@ -230,6 +239,7 @@ const Login = () => {
                   </p>
                 </div>
               </Form>
+              )}
             </Col>
           </Row>
         <ToastContainer />

@@ -109,7 +109,7 @@ export const addTransactionController = async (req, res) => {
       date,
       user: userId,
       transactionType,
-      dueDate: transactionType === "Expense" ? dueDate || null : null, // Only store if it's an expense
+      dueDate: transactionType === "expense" ? dueDate || null : null, // Only store if it's an expense
     });
 
     user.transactions.push(newTransaction);
@@ -157,8 +157,9 @@ export const getAllTransactionController = async (req, res) => {
       };
     } else if (startDate && endDate) {
       query.date = {
-        $gte: moment(startDate).toDate(),
-        $lte: moment(endDate).toDate(),
+        // Transaction dates are stored as midnight UTC of the chosen day
+        $gte: moment.utc(startDate).startOf("day").toDate(),
+        $lte: moment.utc(endDate).endOf("day").toDate(),
       };
     }
 
@@ -209,12 +210,12 @@ export const deleteTransactionController = async (req, res) => {
     }
 
     const transactionArr = user.transactions.filter(
-      (transaction) => transaction._id === transactionId
+      (transaction) => String(transaction._id) !== transactionId
     );
 
     user.transactions = transactionArr;
 
-    user.save();
+    await user.save();
 
     // await transactionElement.remove();
 
@@ -313,12 +314,12 @@ export const updateTransactionController = async (req, res) => {
     if (transactionType) transactionElement.transactionType = transactionType;
     if (date) transactionElement.date = date;
 
-    // Update or clear due date
-    if (transactionType === "Expense") {
-      transactionElement.dueDate = dueDate || null;
-    } else {
-      transactionElement.dueDate = null; // Remove due date if type is changed to Income
-    }
+    // Only expenses have a due date
+    transactionElement.dueDate =
+      transactionElement.transactionType === "expense" ? dueDate || null : null;
+
+    // A new due date needs a new reminder
+    if (transactionElement.isModified("dueDate")) transactionElement.reminderSent = false;
 
     await transactionElement.save();
 

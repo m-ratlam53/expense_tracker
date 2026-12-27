@@ -11,13 +11,14 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import axios from "axios";
 import { getCurrentUser, saveSession } from "../../utils/session";
-import "frontend/public/logo.jpg";
+import VerifyEmail from "../../components/VerifyEmail";
 
 const registerAPI = "https://spendwise-8rk4.onrender.com/api/auth/register"; // Ensure this is the correct URL
 
 const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -59,6 +60,12 @@ const Register = () => {
     }));
   };
 
+  const finishLogin = (data) => {
+    saveSession(data.user, data.token);
+    navigate("/");
+    toast.success(data.message, toastOptions);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -73,15 +80,11 @@ const Register = () => {
         password
       });
 
-      if (data.success === true) {
-        saveSession(data.user, data.token);
-        toast.success(data.message, toastOptions);
-        navigate("/");
-      } else {
-        toast.error(data.message, toastOptions);
+      if (data.needsVerification) {
+        setNeedsVerification(true);
       }
     } catch (error) {
-      toast.error("Something went wrong. Please try again.", toastOptions);
+      toast.error(error.response?.data?.message || "Something went wrong. Please try again.", toastOptions);
     } finally {
       setLoading(false);  // Reset loading state after the request
     }
@@ -172,6 +175,9 @@ const Register = () => {
                 className="auth-logo" />
             </Col>
             <Col xs={12} md={6}>
+              {needsVerification ? (
+                <VerifyEmail email={values.email} password={values.password} onVerified={finishLogin} />
+              ) : (
               <Form className="auth-form">
                 <Form.Group controlId="formBasicName" className="mt-3">
                   <Form.Label className="text-white">Name</Form.Label>
@@ -220,6 +226,7 @@ const Register = () => {
                   <p className="mt-3" style={{ color: "#9d9494" }}>Already have an account? <Link to="/login" className="text-white lnk">Login</Link></p>
                 </div>
               </Form>
+              )}
             </Col>
           </Row>
           <ToastContainer />

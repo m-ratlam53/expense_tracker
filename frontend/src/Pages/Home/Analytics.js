@@ -9,6 +9,8 @@ import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 
 
+const percentOf = (part, total) => (total ? (part / total) * 100 : 0);
+
 const Analytics = ({ transactions }) => {
   const TotalTransactions = transactions.length;
   const totalIncomeTransactions = transactions.filter(
@@ -19,9 +21,9 @@ const Analytics = ({ transactions }) => {
   );
 
   let totalIncomePercent =
-    (totalIncomeTransactions.length / TotalTransactions) * 100;
+    percentOf(totalIncomeTransactions.length, TotalTransactions);
   let totalExpensePercent =
-    (totalExpenseTransactions.length / TotalTransactions) * 100;
+    percentOf(totalExpenseTransactions.length, TotalTransactions);
 
   // console.log(totalIncomePercent, totalExpensePercent);
 
@@ -36,8 +38,8 @@ const Analytics = ({ transactions }) => {
     .filter((item) => item.transactionType === "expense")
     .reduce((acc, transaction) => acc + transaction.amount, 0);
 
-  const TurnOverIncomePercent = (totalTurnOverIncome / totalTurnOver) * 100;
-  const TurnOverExpensePercent = (totalTurnOverExpense / totalTurnOver) * 100;
+  const TurnOverIncomePercent = percentOf(totalTurnOverIncome, totalTurnOver);
+  const TurnOverExpensePercent = percentOf(totalTurnOverExpense, totalTurnOver);
 
   const categories = [
     "Groceries",
@@ -142,12 +144,12 @@ const Analytics = ({ transactions }) => {
  
 
                   return(
-                    <>
+                    <React.Fragment key={category}>
                     {Income > 0 &&
                       (<LineProgressBar label={category} percentage={IncomePercent.toFixed(0)} lineColor={colors[category]} />)
 
                     }
-                    </>
+                    </React.Fragment>
                   )
                 })}
               </div>
@@ -167,12 +169,12 @@ const Analytics = ({ transactions }) => {
 
 
                   return(
-                    <>
+                    <React.Fragment key={category}>
                     {expenses > 0 &&
                       (<LineProgressBar label={category} percentage={expensePercent.toFixed(0)} lineColor={colors[category]}/>)
 
                     }
-                    </>
+                    </React.Fragment>
                   )
                 })}
               </div>
