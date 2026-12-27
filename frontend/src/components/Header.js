@@ -119,7 +119,7 @@ const Header = () => {
         />
         <Navbar className="navbarCSS" collapseOnSelect expand="lg" style={{ position: 'relative', zIndex: "2 !important" }}>
           {/* <Navbar className="navbarCSS" collapseOnSelect expand="lg" bg="dark" variant="dark"> */}
-          <Navbar.Brand href="/" >
+          <Navbar.Brand href="/" className="navLogo">
             <img
               src="./logo.jpg"
               alt="Logo"
@@ -141,7 +141,7 @@ const Header = () => {
             ></span>
           </Navbar.Toggle>
           {user && (
-          <Nav>
+          <Nav className="navUser">
           <div className="d-flex align-items-center gap-2 text-white ">
             <img
               src={user?.avatarImage}
@@ -150,15 +150,16 @@ const Header = () => {
               width="35"
               style={{ borderRadius: "50%", objectFit: "cover"}}
             />
-            <span className="text-white navTitle">{username}</span>
+            <span className="text-white navTitle d-none d-lg-inline">{username}</span>
           </div>
           </Nav>
           )}
-          <div>
+          <div className="navMenu">
             <Navbar.Collapse id="responsive-navbar-nav" style={{ color: "white" }}>
               {user ? (
                 <>
                   <Nav>
+                    <span className="d-lg-none mb-2 text-break">{username}</span>
                     <Button variant="primary" onClick={handleShowLogout} className="ml-2">Logout</Button>
                   </Nav>
                 </>

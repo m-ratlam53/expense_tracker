@@ -171,7 +171,7 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
 
           {searchResult && (
             <div className="mb-3">
-              <p>Found: {searchResult.name} ({searchResult.email})</p>
+              <p className="text-break">Found: {searchResult.name} ({searchResult.email})</p>
               <Button variant="success" onClick={handleAddMember}>Add Member</Button>
             </div>
           )}
@@ -186,7 +186,7 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
           <div className="mb-3">
             <p><strong>Added Members:</strong></p>
             {expenseData.members.map((email, idx) => (
-              <span key={idx} className="badge bg-secondary me-2">{email}</span>
+              <span key={idx} className="badge bg-secondary me-2 mb-1 text-wrap text-break">{email}</span>
             ))}
           </div>
 
@@ -202,7 +202,7 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
             <div className="mb-3">
               {expenseData.members.map((member, idx) => (
                 <Form.Group className="mb-2" key={member}>
-                  <Form.Label>{member} owes:</Form.Label>
+                  <Form.Label className="text-break">{member} owes:</Form.Label>
                   <Form.Control
                     type="number"
                     value={splitAmounts[member] || ""}

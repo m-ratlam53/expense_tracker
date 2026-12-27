@@ -33,7 +33,7 @@ const ForgotPassword = () => {
     <>
       <Header />
       <Container style={{ position: "relative", zIndex: "2" }}>
-        <div className="d-flex justify-content-center align-items-center min-vh-100">
+        <div className="d-flex justify-content-center align-items-center centered-page">
           <div className="bg-white p-4 shadow rounded w-100" style={{ maxWidth: "400px" }}>
             <h2 className="text-center mb-4">Forgot Password</h2>
             <form onSubmit={handleSendOTP} className="d-flex flex-column gap-3">

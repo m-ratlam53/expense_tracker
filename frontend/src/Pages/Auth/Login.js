@@ -167,15 +167,14 @@ const Login = () => {
               <h2 className="text-white text-center ">Login</h2>
           </Row>
           <Row>
-            <Col>
+            <Col xs={12} md={6} className="text-center">
             <img
                 src="./logo.jpg"
                 alt="Logo"
-                style={{ height: "330px",marginLeft: "200px"}} />
+                className="auth-logo" />
             </Col>
-            <Col>
-              
-              <Form>
+            <Col xs={12} md={6}>
+              <Form className="auth-form">
                 <Form.Group controlId="formBasicEmail" className="mt-3" >
                   <Form.Label className="text-white">Email address</Form.Label>
                   <div className="password-field">
@@ -209,16 +208,7 @@ const Login = () => {
                     </div>
                   </Form.Group>
 
-                  <div
-                    style={{
-                      width: "45%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexDirection: "column",
-                    }}
-                    className="mt-4"
-                  >
+                  <div className="mt-4 d-flex flex-column align-items-center">
                   <Link to="/forgotPassword" className="text-white lnk">
                     Forgot Password?
                   </Link>

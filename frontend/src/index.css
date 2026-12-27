@@ -3,3 +3,9 @@
     margin: 0px;
     /* background-color: black !important;; */
 }
+
+/* Matches the particle background, so no white shows when scrolling.
+   "html body" is needed to override Bootstrap, which loads later. */
+html body {
+    background-color: #000;
+}

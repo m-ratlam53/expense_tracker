@@ -23,7 +23,7 @@ const ExpenseSummary = ({ splitExpenses }) => {
   }, 0);
 
   return (
-    <Row className="mb-4">
+    <Row className="mb-4 g-3">
       <Col md={6}>
         <Card className="shadow-sm h-100">
           <Card.Header className="bg-danger text-white fw-bold">

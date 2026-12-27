@@ -12,7 +12,7 @@
     display: flex;
     align-items: center;
     position: relative;
-    width: 50%;
+    width: 100%;
   }
   
   .password-field input {
@@ -33,4 +33,25 @@
   /* .toggle-password:hover {
     color: #fff;
   } */
-  
+
+.auth-logo {
+    height: 330px;
+    max-width: 100%;
+}
+
+.auth-form {
+    max-width: 320px;
+}
+
+@media (max-width: 767.98px) {
+    .auth-logo {
+        height: 170px;
+        margin-top: 10px;
+    }
+
+    .auth-form {
+        max-width: 400px;
+        margin: 0 auto;
+        padding-bottom: 20px;
+    }
+}
