@@ -3,7 +3,8 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import axios from "axios";
+import api from "../../utils/api";
+import { getCurrentUser } from "../../utils/session";
 import spinner from "../../assets/gg.gif";
 import "./avatar.css";
 import { Button } from "react-bootstrap";
@@ -60,7 +61,7 @@ const SetAvatar = () => {
   const [selectedSprite, setSelectedSprite] = React.useState(sprites[0]);
 
   useEffect(() => {
-    if (!localStorage.getItem("user")) {
+    if (!getCurrentUser()) {
       navigate("/login");
     }
   }, [navigate]);
@@ -108,10 +109,10 @@ const SetAvatar = () => {
     if (selectedAvatar === undefined) {
       toast.error("Please select an avatar", toastOptions);
     } else {
-      const user = JSON.parse(localStorage.getItem("user"));
+      const user = getCurrentUser();
       // console.log(user);
 
-      const { data } = await axios.post(`${setAvatarAPI}/${user._id}`, {
+      const { data } = await api.post(`${setAvatarAPI}/${user._id}`, {
         image: imgURL[selectedAvatar],
       });
 

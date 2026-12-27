@@ -73,10 +73,10 @@ export const addTransactionController = async (req, res) => {
       description,
       date,
       category,
-      userId,
       transactionType,
       dueDate, // Optional field for due date
     } = req.body;
+    const userId = req.userId;
 
     if (
       !title ||
@@ -129,9 +129,8 @@ export const addTransactionController = async (req, res) => {
 
 export const getAllTransactionController = async (req, res) => {
   try {
-    const { userId, type, frequency, startDate, endDate } = req.body;
-
-    console.log(userId, type, frequency, startDate, endDate);
+    const { type, frequency, startDate, endDate } = req.body;
+    const userId = req.userId;
 
     const user = await User.findById(userId);
 
@@ -185,7 +184,7 @@ export const getAllTransactionController = async (req, res) => {
 export const deleteTransactionController = async (req, res) => {
   try {
     const transactionId = req.params.id;
-    const userId = req.body.userId;
+    const userId = req.userId;
 
     // console.log(transactionId, userId);
 
@@ -197,9 +196,10 @@ export const deleteTransactionController = async (req, res) => {
         message: "User not found",
       });
     }
-    const transactionElement = await Transaction.findByIdAndDelete(
-      transactionId
-    );
+    const transactionElement = await Transaction.findOneAndDelete({
+      _id: transactionId,
+      user: userId,
+    });
 
     if (!transactionElement) {
       return res.status(400).json({
@@ -294,7 +294,10 @@ export const updateTransactionController = async (req, res) => {
     const transactionId = req.params.id;
     const { title, amount, description, date, category, transactionType, dueDate } = req.body;
 
-    const transactionElement = await Transaction.findById(transactionId);
+    const transactionElement = await Transaction.findOne({
+      _id: transactionId,
+      user: req.userId,
+    });
 
     if (!transactionElement) {
       return res.status(400).json({

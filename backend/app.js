@@ -1,26 +1,25 @@
+import "./utils/loadEnv.js"; // must stay first
 import express from "express";
 import cors from "cors";
 import { connectDB } from "./DB/Database.js";
 import bodyParser from "body-parser";
-import * as dotenv from "dotenv"; import helmet from "helmet";
+import helmet from "helmet";
 import morgan from "morgan";
 import transactionRoutes from "./Routers/Transactions.js";
 import userRoutes from "./Routers/userRouter.js";
-import { fileURLToPath } from "url"; // Needed for ES modules
-import path from "path";
 import splitExpenseRouter from "./Routers/splitExpenseRouter.js";
 import "./utils/sendDueDateReminders.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ 
-  path: path.resolve(__dirname, "config/config.env") 
-});
 console.log("Environment Variables:", {
   PORT: process.env.PORT,
   EMAIL_USER: process.env.EMAIL_USER ? "***" + process.env.EMAIL_USER.slice(-4) : "undefined",
   MONGO_URL: process.env.MONGO_URL ? "***" + process.env.MONGO_URL.slice(-20) : "undefined"
 });
+
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET is not set. Add it to backend/.env or your host's environment settings.");
+  process.exit(1);
+}
 
 const app = express();
 

@@ -5,7 +5,8 @@ import { useNavigate } from "react-router-dom";
 import { Button, Form, Container, Row, Col} from "react-bootstrap";
 import "./home.css";
 import { addTransaction, getTransactions, deleteTransactions, editTransactions} from "../../utils/ApiRequest";
-import axios from "axios";
+import api from "../../utils/api";
+import { getCurrentUser } from "../../utils/session";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Spinner from "../../components/Spinner";
@@ -60,8 +61,8 @@ const Home = () => {
 
   useEffect(() => {
     const avatarFunc = async () => {
-      if (localStorage.getItem("user")) {
-        const user = JSON.parse(localStorage.getItem("user"));
+      const user = getCurrentUser();
+      if (user) {
         if (user.isAvatarImageSet === false || user.avatarImage === "") {
           navigate("/setAvatar");
         }
@@ -116,7 +117,7 @@ const handleChangeFrequency = (e) => {
   
       if (editTxn) {
         // Edit Mode
-        const { data } = await axios.put(`${editTransactions}/${editTxn._id}`, {
+        const { data } = await api.put(`${editTransactions}/${editTxn._id}`, {
           ...formValues,
         });
   
@@ -127,9 +128,8 @@ const handleChangeFrequency = (e) => {
         }
       } else {
         // Add Mode
-        const { data } = await axios.post(addTransaction, {
+        const { data } = await api.post(addTransaction, {
           ...formValues,
-          userId: cUser._id,
         });
   
         if (data.success) {
@@ -154,8 +154,7 @@ const handleChangeFrequency = (e) => {
   const handleDelete = async (id) => {
     try {
       setLoading(true);
-      const { data } = await axios.post(`${deleteTransactions}/${id}`, { 
-        userId: cUser._id });
+      const { data } = await api.post(`${deleteTransactions}/${id}`);
       if (data.success) {
         toast.success("Transaction deleted", toastOptions);
         setRefresh(!refresh);
@@ -171,8 +170,7 @@ const handleChangeFrequency = (e) => {
     const fetchAllTransactions = async () => {
       try {
         setLoading(true);
-        const { data } = await axios.post(getTransactions, {
-          userId: cUser._id,
+        const { data } = await api.post(getTransactions, {
           frequency: frequency,
           startDate: startDate,
           endDate: endDate,

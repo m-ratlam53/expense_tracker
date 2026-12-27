@@ -10,6 +10,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
+import { getCurrentUser, saveSession } from "../../utils/session";
 import { loginAPI } from "../../utils/ApiRequest";
 import "frontend/public/logo.jpg";
 
@@ -19,7 +20,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   useEffect(() => {
-    if (localStorage.getItem("user")) {
+    if (getCurrentUser()) {
       navigate("/");
     }
   }, [navigate]);
@@ -48,7 +49,6 @@ const Login = () => {
     e.preventDefault();
   
     const { email, password } = values;
-    console.log("Login payload", values);
   
     setLoading(true);
   
@@ -56,9 +56,7 @@ const Login = () => {
       const { data } = await axios.post(loginAPI, { email, password }, { withCredentials: true });
   
       if (data.success === true) {
-        localStorage.setItem("userId", data.user._id);
-        localStorage.setItem("userEmail", data.user.email);
-        localStorage.setItem("user", JSON.stringify(data.user));
+        saveSession(data.user, data.token);
         navigate("/");
         toast.success(data.message, toastOptions);
       } else {

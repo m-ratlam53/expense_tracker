@@ -1,10 +1,11 @@
 // ExpenseSummary.js
 import React from "react";
 import { Card, Row, Col } from "react-bootstrap";
+import { getCurrentUser } from "../../utils/session";
 
 const ExpenseSummary = ({ splitExpenses }) => {
-  const userId = localStorage.getItem("userId")?.trim();
-  const currentUser = JSON.parse(localStorage.getItem("user"));
+  const currentUser = getCurrentUser();
+  const userId = currentUser?._id;
   const userEmail = currentUser?.email;
 
   const totalPending = splitExpenses.reduce((acc, expense) => {
@@ -15,10 +16,10 @@ const ExpenseSummary = ({ splitExpenses }) => {
   }, 0);
 
   const totalSettled = splitExpenses.reduce((acc, expense) => {
-    const userShare = expense.members.find(
-      (m) => m.user?._id === userId || m.email === userEmail
+    const userPayments = (expense.settlementHistory || []).filter(
+      (payment) => payment.user === userId || payment.email === userEmail
     );
-    return acc + (userShare?.amountOwed === 0 ? expense.amount : 0);
+    return userPayments.reduce((sum, payment) => sum + payment.amountPaid, acc);
   }, 0);
 
   return (

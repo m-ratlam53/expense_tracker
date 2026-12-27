@@ -2,9 +2,6 @@ import cron from "node-cron";
 import nodemailer from "nodemailer";
 import Transaction from "../models/TransactionModel.js";
 import User from "../models/UserSchema.js";
-import dotenv from "dotenv";
-
-dotenv.config({ path: "../config/config.env" });
 
 const sendReminderEmail = async (email, title, dueDate) => {
   const transporter = nodemailer.createTransport({

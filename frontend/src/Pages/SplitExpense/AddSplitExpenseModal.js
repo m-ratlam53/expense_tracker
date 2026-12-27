@@ -1,7 +1,8 @@
 // AddSplitModal.js
 import React, { useState } from "react";
-import axios from "axios";
+import api from "../../utils/api";
 import { Modal, Button, Form } from "react-bootstrap";
+import { getCurrentUser } from "../../utils/session";
 
 const AddSplitModal = ({ closeModal, refreshData }) => {
   const [expenseData, setExpenseData] = useState({
@@ -21,8 +22,8 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
 
   const handleSearchUser = async () => {
     try {
-      const response = await axios.get(
-        `hhttps://spendwise-8rk4.onrender.com/api/auth/search-user?email=${expenseData.searchEmail}`
+      const response = await api.get(
+        `https://spendwise-8rk4.onrender.com/api/auth/search-user?email=${encodeURIComponent(expenseData.searchEmail)}`
       );
       setSearchResult(response.data);
       setErrorMessage("");
@@ -67,8 +68,9 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const userId = localStorage.getItem("userId")?.trim();
-    const userEmail = localStorage.getItem("userEmail")?.trim();
+    const currentUser = getCurrentUser();
+    const userId = currentUser?._id;
+    const userEmail = currentUser?.email;
     const amountNumber = Number(expenseData.amount);
 
     if (!userId || !userEmail || isNaN(amountNumber) || amountNumber <= 0 || expenseData.members.length === 0) {
@@ -110,12 +112,11 @@ const AddSplitModal = ({ closeModal, refreshData }) => {
       amount: amountNumber,
       isEqualSplit,
       members: membersData,
-      createdBy: userId,
       customSplit: isEqualSplit ? undefined : customSplitData,
     };
 
     try {
-      await axios.post("https://spendwise-8rk4.onrender.com/api/split-expense/add", payload);
+      await api.post("https://spendwise-8rk4.onrender.com/api/split-expense/add", payload);
       refreshData();
       closeModal();
     } catch (err) {
