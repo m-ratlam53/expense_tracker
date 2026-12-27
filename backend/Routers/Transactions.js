@@ -1,7 +1,10 @@
 import express from 'express';
 import { addTransactionController, deleteTransactionController, getAllTransactionController, updateTransactionController } from '../controllers/transactionController.js';
+import { requireAuth } from '../middleware/requireAuth.js';
 
 const router = express.Router();
+
+router.use(requireAuth);
 
 router.route("/addTransaction").post(addTransactionController);
 

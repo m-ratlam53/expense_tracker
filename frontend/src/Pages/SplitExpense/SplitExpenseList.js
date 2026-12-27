@@ -2,9 +2,10 @@
 import React from "react";
 import { Row, Col } from "react-bootstrap";
 import ExpenseCard from "./SplitExpenseCard";
+import { getCurrentUser } from "../../utils/session";
 
 const ExpenseList = ({ splitExpenses, filter, searchQuery, userId, onSettleClick }) => {
-  const currentUser = JSON.parse(localStorage.getItem("user"));
+  const currentUser = getCurrentUser();
   const userEmail = currentUser?.email;
 
   const filteredExpenses = splitExpenses.filter((expense) =>

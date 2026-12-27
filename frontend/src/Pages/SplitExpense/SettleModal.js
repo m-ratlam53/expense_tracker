@@ -1,18 +1,18 @@
 // SettleModal.js
 import React from "react";
-import axios from "axios";
+import api from "../../utils/api";
 import { Modal, Button, Form } from "react-bootstrap";
 import { toast } from "react-toastify";
+import { getCurrentUser } from "../../utils/session";
 
 const SettleModal = ({ expense, settleAmount, setSettleAmount, onClose, onSettle }) => {
-  const userId = localStorage.getItem("userId")?.trim();
+  const userId = getCurrentUser()?._id;
 
   const handleSettleUp = async () => {
     if (!expense || settleAmount <= 0) return;
     try {
-      await axios.post("https://spendwise-8rk4.onrender.com/api/split-expense/settle-up", {
+      await api.post("https://spendwise-8rk4.onrender.com/api/split-expense/settle-up", {
         expenseId: expense._id,
-        userId,
         amountPaid: settleAmount,
       });
 

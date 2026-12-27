@@ -2,9 +2,6 @@ import SplitExpense from "../models/SplitExpenseModel.js";
 import User from "../models/UserSchema.js";  // Import the User model
 import mongoose from "mongoose";
 import nodemailer from "nodemailer";
-import dotenv from "dotenv";
-
-dotenv.config({ path: "../config/config.env" });
 
 const sendInviteEmail = async (email, expenseTitle, inviterName) => {
     try {
@@ -43,7 +40,8 @@ const sendInviteEmail = async (email, expenseTitle, inviterName) => {
 // Create a new split expense
 export const addSplitExpense = async (req, res) => {
     try {
-        const { title, amount, isEqualSplit, members, createdBy, customSplit } = req.body;
+        const { title, amount, isEqualSplit, members, customSplit } = req.body;
+        const createdBy = req.userId;
 
         console.log("📌 Received customSplit:", customSplit || "❌ Not Provided"); // Debugging Log ✅
 
@@ -158,7 +156,21 @@ export const getUserSplitExpenses = async (req, res) => {
             return res.status(400).json({ error: "Invalid User ID" });
         }
 
+        if (userId !== req.userId) {
+            return res.status(403).json({ error: "Not allowed" });
+        }
+
         const objectIdUserId = new mongoose.Types.ObjectId(userId);
+
+        // Link expenses this user was invited to by email before they registered
+        const currentUser = await User.findById(objectIdUserId, "email");
+        if (currentUser) {
+            await SplitExpense.updateMany(
+                { members: { $elemMatch: { email: currentUser.email, user: null } } },
+                { $set: { "members.$[invited].user": currentUser._id } },
+                { arrayFilters: [{ "invited.email": currentUser.email, "invited.user": null }] }
+            );
+        }
 
         const expenses = await SplitExpense.find({
             $or: [
@@ -187,7 +199,8 @@ export const getUserSplitExpenses = async (req, res) => {
 // Settle a split expense
 export const settleUpExpense = async (req, res) => {
     try {
-        const { expenseId, userId, amountPaid } = req.body;
+        const { expenseId, amountPaid } = req.body;
+        const userId = req.userId;
 
         console.log("🔍 Received Expense ID:", expenseId);
         console.log("👤 Received User ID:", userId);
@@ -210,16 +223,16 @@ export const settleUpExpense = async (req, res) => {
 
         // Track if all users settled
         let allSettled = true;
-        let userSettled = false;
+        let isMember = false;
 
         expense.members = expense.members.map((member) => {
-            if (member.user?.toString() === userId || member.email === userId) {
+            if (member.user?.toString() === userId) {
+                isMember = true;
                 const remainingAmount = member.amountOwed - amountPaid;
                 member.amountOwed = remainingAmount > 0 ? remainingAmount : 0;
 
                 if (member.amountOwed === 0) {
                     member.settled = true;
-                    userSettled = true;
                 }
             }
             if (member.amountOwed > 0) {
@@ -228,15 +241,17 @@ export const settleUpExpense = async (req, res) => {
             return member;
         });
 
-        // Add to settlement history
-        if (userSettled) {
-            expense.settlementHistory.push({
-                user: userId,
-                email: expense.members.find(m => m.user?.toString() === userId || m.email === userId)?.email,
-                amountPaid,
-                settledAt: new Date(),
-            });
+        if (!isMember) {
+            return res.status(403).json({ error: "You are not a member of this expense" });
         }
+
+        // Record every payment, including partial ones
+        expense.settlementHistory.push({
+            user: userId,
+            email: expense.members.find(m => m.user?.toString() === userId)?.email,
+            amountPaid,
+            settledAt: new Date(),
+        });
 
         // If all members settled, mark as fully settled
         if (allSettled) {

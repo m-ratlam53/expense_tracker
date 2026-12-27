@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Navbar, Nav, Button } from 'react-bootstrap';
 import "./style.css";
 import { useNavigate } from 'react-router-dom';
+import { clearSession, getCurrentUser } from '../utils/session';
 import Particles from "react-tsparticles";
 import { loadFull } from "tsparticles";
 const Header = () => {
@@ -20,8 +21,8 @@ const Header = () => {
 
   useEffect(() => {
 
-    if (localStorage.getItem("user")) {
-      const user = JSON.parse(localStorage.getItem("user"));
+    const user = getCurrentUser();
+    if (user) {
       const username = user?.name; // ya name/email – jo backend bhej raha
 
       setUser(user);
@@ -34,7 +35,7 @@ const Header = () => {
   }, []);
 
   const handleShowLogout = () => {
-    localStorage.removeItem("user");
+    clearSession();
     navigate("/login");
   }
 

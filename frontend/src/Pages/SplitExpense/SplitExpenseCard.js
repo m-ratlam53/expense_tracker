@@ -1,8 +1,9 @@
 // ExpenseCard.js
 import React from "react";
+import { getCurrentUser } from "../../utils/session";
 
 const ExpenseCard = ({ expense, userId, type, onSettleClick }) => {
-  const currentUser = JSON.parse(localStorage.getItem("user"));
+  const currentUser = getCurrentUser();
   const userEmail = currentUser?.email;
 
   const userShare = expense.members.find(

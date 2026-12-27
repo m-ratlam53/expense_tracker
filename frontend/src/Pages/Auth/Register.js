@@ -10,6 +10,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import axios from "axios";
+import { getCurrentUser, saveSession } from "../../utils/session";
 import "frontend/public/logo.jpg";
 
 const registerAPI = "https://spendwise-8rk4.onrender.com/api/auth/register"; // Ensure this is the correct URL
@@ -20,7 +21,7 @@ const Register = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if(localStorage.getItem('user')){
+    if (getCurrentUser()){
       navigate('/');
     }
   }, [navigate]);
@@ -73,8 +74,7 @@ const Register = () => {
       });
 
       if (data.success === true) {
-        delete data.user.password;
-        localStorage.setItem("user", JSON.stringify(data.user));
+        saveSession(data.user, data.token);
         toast.success(data.message, toastOptions);
         navigate("/");
       } else {

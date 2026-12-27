@@ -4,8 +4,17 @@ import nodemailer from "nodemailer";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import sendEmail from "../utils/sendDueDateReminders.js";
-import dotenv from "dotenv";
-dotenv.config({ path: "./config/config.env" });
+import { createToken } from "../middleware/requireAuth.js";
+
+// Copy of the user that is safe to send to the client
+const toPublicUser = (user) => {
+    const { password, otp, otpExpiry, resetPasswordToken, resetPasswordExpires, ...publicUser } = user.toObject();
+    return publicUser;
+};
+
+// A missing OTP must never match: with no reset pending, user.otp is undefined
+const isOtpMatch = (user, otp) =>
+    Boolean(user?.otp && user.otpExpiry) && typeof otp === "string" && user.otp === otp;
 
 export const registerControllers = async (req, res, next) => {
     try {
@@ -44,8 +53,9 @@ export const registerControllers = async (req, res, next) => {
         return res.status(200).json({
             success: true,
             message: "User Created Successfully",
-            user: newUser,
+            user: toPublicUser(newUser),
             userId: newUser._id,
+            token: createToken(newUser._id),
         });
     }
     catch (err) {
@@ -90,13 +100,12 @@ export const loginControllers = async (req, res, next) => {
             });
         }
 
-        delete user.password;
-
         return res.status(200).json({
             success: true,
             message: `Welcome back, ${user.name}`,
-            user,
+            user: toPublicUser(user),
             userId: user._id,
+            token: createToken(user._id),
         });
 
     }
@@ -111,7 +120,11 @@ export const loginControllers = async (req, res, next) => {
 export const setAvatarController = async (req, res, next) => {
     try {
 
-        const userId = req.params.id;
+        const userId = req.userId;
+
+        if (req.params.id !== userId) {
+            return res.status(403).json({ success: false, message: "Not allowed" });
+        }
 
         const imageData = req.body.image;
 
@@ -345,7 +358,7 @@ export const verifyOTP = async (req, res) => {
     try {
         const user = await User.findOne({ email });
 
-        if (!user || user.otp !== otp)
+        if (!isOtpMatch(user, otp))
             return res.status(400).json({ success: false, message: "Invalid OTP" });
 
         if (user.otpExpiry < new Date())
@@ -364,7 +377,7 @@ export const resetPassword = async (req, res) => {
     try {
         const user = await User.findOne({ email });
 
-        if (!user || user.otp !== otp)
+        if (!isOtpMatch(user, otp))
             return res.status(400).json({ success: false, message: "Invalid OTP" });
 
         if (user.otpExpiry < new Date())
