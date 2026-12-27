@@ -1,20 +1,11 @@
 import SplitExpense from "../models/SplitExpenseModel.js";
 import User from "../models/UserSchema.js";  // Import the User model
 import mongoose from "mongoose";
-import nodemailer from "nodemailer";
+import sendEmail from "../utils/sendEmail.js";
 
 const sendInviteEmail = async (email, expenseTitle, inviterName) => {
     try {
-        const transporter = nodemailer.createTransport({
-            service: "gmail",
-            auth: {
-                user: process.env.EMAIL_USER, // Your email
-                pass: process.env.EMAIL_PASS, // App password (not your main password)
-            },
-        });
-
-        const mailOptions = {
-            from: process.env.EMAIL_USER,
+        await sendEmail({
             to: email,
             subject: `You've been added to a Split Expense - ${expenseTitle}`,
             html: `<p>Hello,</p>
@@ -23,17 +14,10 @@ const sendInviteEmail = async (email, expenseTitle, inviterName) => {
                 <a href="https://spend-wise-r929.onrender.com" style="background:#4CAF50; padding:10px 15px; color:white; text-decoration:none; border-radius:5px;">Register Now</a>
                 <p>Best Regards,</p>
                 <p>SpendWise Team</p>`,
-                headers: {
-                    'X-Priority': '1', // High priority
-                    'X-MSMail-Priority': 'High',
-                    'Importance': 'High'
-                  }
-        };
-
-        await transporter.sendMail(mailOptions);
+        });
         console.log(`📧 Invitation email sent to ${email}`);
     } catch (error) {
-        console.error("❌ Error sending email:", error);
+        console.error("❌ Error sending email:", error.message);
     }
 };
 

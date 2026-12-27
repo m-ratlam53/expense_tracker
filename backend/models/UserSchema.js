@@ -47,6 +47,10 @@ const userSchema = new mongoose.Schema({
       otpExpiry: {
         type: Date,
       },
+
+      otpAttempts: {
+        type: Number,
+      },
             
     createdAt: {
         type:Date,
