@@ -4,7 +4,7 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between !important;
-    width: 100vw;
+    width: 100%;
 }
 
 
@@ -32,3 +32,45 @@
 
   } */
 
+.centered-page {
+    min-height: 75vh;
+}
+
+/* Below Bootstrap's lg breakpoint: logo, title, avatar and menu button on one
+   line, with the opened menu underneath */
+@media (max-width: 991.98px) {
+    .navbarCSS {
+        padding: 10px 12px;
+    }
+
+    .navbarCSS .navLogo {
+        margin-right: 10px;
+    }
+
+    .navbarCSS .navbar-brand.navTitle {
+        flex: 1;
+        min-width: 0;
+        margin-right: 8px;
+        font-size: clamp(0.85rem, 4vw, 1.25rem);
+        white-space: normal;
+    }
+
+    .navbarCSS .navUser {
+        order: 1;
+    }
+
+    .navbarCSS .navbar-toggler {
+        order: 2;
+        padding: 4px 6px;
+        margin-left: 6px;
+    }
+
+    .navbarCSS .navMenu {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .navbarCSS .navMenu .navbar-nav {
+        padding-top: 12px;
+    }
+}

@@ -54,6 +54,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    overflow-wrap: anywhere;
   }
   
   .pending-card {
@@ -68,9 +69,9 @@
     color: #ff0000;
     font-weight: bold;
   }
-  npm 
+
   .settled-label {
-    color: #00ff3c;
+    color: #198754;
     font-weight: bold;
   }
   
@@ -97,6 +98,15 @@
     padding-left: 0;
     width: 100%;
   }
+
+  /* Let Bootstrap size rows, so cards line up with the rest of the page */
+  .row.expense-list {
+    width: auto;
+  }
+
+  .settlement-breakdown ul {
+    padding-left: 1.25rem;
+  }
   
   .search-bar {
     width: 100%;
@@ -119,4 +129,22 @@
     text-align: center;
     margin-top: 20px;
   }
-  
+
+@media (max-width: 600px) {
+    .split-expense-container {
+        padding: 0 0 20px;
+    }
+
+    .expense-card {
+        min-height: 0;
+    }
+
+    .expense-card h3 {
+        font-size: 1.25rem;
+    }
+
+    .settle-up-btn {
+        width: 100%;
+        padding: 10px 12px;
+    }
+}

@@ -27,7 +27,7 @@ const VerifyOTP = () => {
     <>
     <Header/>
     <Container style={{ position: "relative", zIndex: "2 !important" }}>
-    <div className="d-flex justify-content-center align-items-center min-vh-100">
+    <div className="d-flex justify-content-center align-items-center centered-page">
       <div className="bg-white p-4 shadow rounded w-100" style={{ maxWidth: "400px" }}>
         <h2 className="text-center mb-4">Verify OTP</h2>
         <form onSubmit={handleVerify} className="d-flex flex-column gap-3">

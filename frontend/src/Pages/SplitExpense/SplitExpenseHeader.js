@@ -4,7 +4,7 @@ import { Row, Col, Form, Button } from "react-bootstrap";
 
 const SplitExpenseHeader = ({ searchQuery, setSearchQuery, filter, setFilter, onAddClick }) => {
   return (
-    <Row className="mb-4 align-items-center justify-content-between">
+    <Row className="mb-4 g-3 align-items-center justify-content-between">
       <Col md={4}>
         <Form.Control
           type="text"
