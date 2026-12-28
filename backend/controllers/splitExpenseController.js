@@ -1,7 +1,9 @@
 import SplitExpense from "../models/SplitExpenseModel.js";
 import User from "../models/UserSchema.js";  // Import the User model
 import mongoose from "mongoose";
+import validator from "validator";
 import sendEmail from "../utils/sendEmail.js";
+import { checkCustomShares, splitEqually, toPaise } from "../utils/splitAmounts.js";
 
 const sendInviteEmail = async (email, expenseTitle, inviterName) => {
     try {
@@ -24,13 +26,19 @@ const sendInviteEmail = async (email, expenseTitle, inviterName) => {
 // Create a new split expense
 export const addSplitExpense = async (req, res) => {
     try {
-        const { title, amount, isEqualSplit, members, customSplit } = req.body;
+        const { title, isEqualSplit, members, customSplit } = req.body;
+        const amount = Number(req.body.amount);
         const createdBy = req.userId;
 
-        console.log("📌 Received customSplit:", customSplit || "❌ Not Provided"); // Debugging Log ✅
-
-        if (!createdBy || !mongoose.Types.ObjectId.isValid(createdBy)) {
-            return res.status(400).json({ error: "🚨 Invalid CreatedBy User ID!" });
+        if (typeof title !== "string" || !title.trim()) {
+            return res.status(400).json({ error: "Title is required" });
+        }
+        if (!Number.isFinite(amount) || toPaise(amount) <= 0) {
+            return res.status(400).json({ error: "Amount must be more than zero" });
+        }
+        const memberEmails = Array.isArray(members) ? members.map((member) => member?.email) : [];
+        if (!memberEmails.length || !memberEmails.every((email) => typeof email === "string" && validator.isEmail(email))) {
+            return res.status(400).json({ error: "Add at least one member with a valid email" });
         }
 
         const objectIdCreatedBy = new mongoose.Types.ObjectId(createdBy);
@@ -39,81 +47,47 @@ export const addSplitExpense = async (req, res) => {
             return res.status(404).json({ error: "🚨 Creator user not found!" });
         }
 
-        let updatedMembers = [...members];
-
-        // Ensure creator is always included
-        if (!updatedMembers.some(member => member.email === creatorUser.email)) {
-            updatedMembers.push({ email: creatorUser.email });
+        // The creator is always included, and nobody is included twice
+        const emails = [...new Set([...memberEmails, creatorUser.email])];
+        if (emails.length < 2) {
+            return res.status(400).json({ error: "Add at least one member other than yourself" });
         }
 
-        let emailsToSend = [];
-        let processedMembers = [];
-
-        for (const member of updatedMembers) {
-            const user = await User.findOne({ email: member.email });
-
-            if (!user) {
-                emailsToSend.push(sendInviteEmail(member.email, title, creatorUser.name)); // Collect email promises
-            }
-
-            processedMembers.push({
-                user: user ? new mongoose.Types.ObjectId(user._id) : undefined,
-                email: member.email,
-                amountOwed: 0, // Default value (updated below)
-                settled: false
-            });
-        }
-
-        // ✅ Apply Split Logic (Equal or Custom)
+        let shares;
         if (isEqualSplit) {
-            const splitAmount = parseFloat((amount / processedMembers.length).toFixed(2));
-            processedMembers = processedMembers.map(member => ({
-                ...member,
-                amountOwed: splitAmount, // ✅ Assign split amount
-                settled: splitAmount === 0 
-            }));
+            shares = splitEqually(amount, emails.length);
         } else {
-            // ✅ Handle Missing or Invalid `customSplit`
-            if (!customSplit || typeof customSplit !== "object") {
-                console.error("❌ customSplit is missing or invalid:", customSplit);
-                return res.status(400).json({ error: "🚨 Custom split data is required for custom split!" });
-            }
-
-            let totalCustomAmount = 0;
-            
-            processedMembers = processedMembers.map(member => {
-                const customAmount = Number(customSplit[member.email]) || 0; // ✅ Convert to number safely
-                totalCustomAmount += customAmount;
-
-                return {
-                    ...member,
-                    amountOwed: customAmount,  // ✅ Correctly assign custom amount
-                    settled: customAmount === 0 
-                };
-            });
-
-            if (totalCustomAmount !== amount) {
-                return res.status(400).json({ error: "🚨 Custom split amounts do not match the total expense!" });
-            }
+            shares = emails.map((email) => Number(customSplit?.[email] ?? 0));
+            const problem = checkCustomShares(amount, shares);
+            if (problem) return res.status(400).json({ error: problem });
         }
 
-        console.log("📌 Final Processed Members:", processedMembers); // Debugging Log ✅
+        const users = await User.find({ email: { $in: emails } }, "email");
+        const userIds = new Map(users.map((user) => [user.email, user._id]));
+
+        const processedMembers = emails.map((email, i) => ({
+            user: userIds.get(email),
+            email,
+            amountOwed: shares[i],
+            settled: shares[i] === 0,
+        }));
 
         // ✅ Save new split expense
         const newExpense = new SplitExpense({
             title,
             amount,
-            isEqualSplit,
+            isEqualSplit: Boolean(isEqualSplit),
             members: processedMembers,
             createdBy: objectIdCreatedBy,
         });
 
         await newExpense.save();
 
-        // 📧 Send all emails **after** saving the expense (non-blocking)
-        Promise.all(emailsToSend)
-            .then(() => console.log("📧 All invitation emails sent successfully!"))
-            .catch(error => console.error("❌ Error sending some emails:", error));
+        // Invite people without an account, only once the expense is saved.
+        // Not awaited: sendInviteEmail logs its own errors.
+        emails
+            .filter((email) => !userIds.has(email))
+            .forEach((email) => sendInviteEmail(email, title, creatorUser.name));
 
         res.status(201).json({ success: true, newExpense });
     } catch (error) {
@@ -183,7 +157,8 @@ export const getUserSplitExpenses = async (req, res) => {
 // Settle a split expense
 export const settleUpExpense = async (req, res) => {
     try {
-        const { expenseId, amountPaid } = req.body;
+        const { expenseId } = req.body;
+        const amountPaid = Number(req.body.amountPaid);
         const userId = req.userId;
 
         console.log("🔍 Received Expense ID:", expenseId);
@@ -205,42 +180,32 @@ export const settleUpExpense = async (req, res) => {
 
         console.log("✅ Found Expense:", expense);
 
-        // Track if all users settled
-        let allSettled = true;
-        let isMember = false;
-
-        expense.members = expense.members.map((member) => {
-            if (member.user?.toString() === userId) {
-                isMember = true;
-                const remainingAmount = member.amountOwed - amountPaid;
-                member.amountOwed = remainingAmount > 0 ? remainingAmount : 0;
-
-                if (member.amountOwed === 0) {
-                    member.settled = true;
-                }
-            }
-            if (member.amountOwed > 0) {
-                allSettled = false;
-            }
-            return member;
-        });
-
-        if (!isMember) {
+        const member = expense.members.find((m) => m.user?.toString() === userId);
+        if (!member) {
             return res.status(403).json({ error: "You are not a member of this expense" });
         }
+
+        if (!Number.isFinite(amountPaid) || toPaise(amountPaid) <= 0) {
+            return res.status(400).json({ error: "Amount must be more than zero" });
+        }
+
+        const remaining = toPaise(member.amountOwed) - toPaise(amountPaid);
+        if (remaining < 0) {
+            return res.status(400).json({ error: `You only owe ₹${member.amountOwed.toFixed(2)}` });
+        }
+
+        member.amountOwed = remaining / 100;
+        member.settled = remaining === 0;
 
         // Record every payment, including partial ones
         expense.settlementHistory.push({
             user: userId,
-            email: expense.members.find(m => m.user?.toString() === userId)?.email,
-            amountPaid,
+            email: member.email,
+            amountPaid: toPaise(amountPaid) / 100,
             settledAt: new Date(),
         });
 
-        // If all members settled, mark as fully settled
-        if (allSettled) {
-            expense.isSettled = true;
-        }
+        expense.isSettled = expense.members.every((m) => toPaise(m.amountOwed) <= 0);
 
         await expense.save();
         console.log("✅ Expense Settled Successfully:", expense);

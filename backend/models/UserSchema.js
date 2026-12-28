@@ -20,6 +20,15 @@ const userSchema = new mongoose.Schema({
         required: [true, "Password is required"],
         minlength : [6, "Password Must Be Atleast 6 characters"],
     },
+    // False until a new user enters the emailed code. Accounts from before this
+    // check have no value and are treated as verified.
+    emailVerified: {
+        type: Boolean,
+    },
+    tokenVersion: {
+        type: Number,
+        default: 0,
+    },
     isAvatarImageSet: {
         type: Boolean,
         default: false,

@@ -7,6 +7,7 @@ import "./home.css";
 import { addTransaction, getTransactions, deleteTransactions, editTransactions} from "../../utils/ApiRequest";
 import api from "../../utils/api";
 import { getCurrentUser } from "../../utils/session";
+import { format } from "date-fns";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Spinner from "../../components/Spinner";
@@ -33,6 +34,7 @@ const Home = () => {
 
   const [cUser, setcUser] = useState();
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [transactions, setTransactions] = useState([]);
   const [refresh, setRefresh] = useState(false);
   const [frequency, setFrequency] = useState("7");
@@ -113,7 +115,7 @@ const handleChangeFrequency = (e) => {
     }
   
     try {
-      setLoading(true);
+      setSaving(true);
   
       if (editTxn) {
         // Edit Mode
@@ -144,9 +146,10 @@ const handleChangeFrequency = (e) => {
       setEditTxn(null);
   
     } catch (error) {
-      toast.error("Something went wrong", toastOptions);
+      // The form stays open, so nothing typed is lost
+      toast.error(error.response?.data?.message || "Something went wrong", toastOptions);
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
   
@@ -172,8 +175,9 @@ const handleChangeFrequency = (e) => {
         setLoading(true);
         const { data } = await api.post(getTransactions, {
           frequency: frequency,
-          startDate: startDate,
-          endDate: endDate,
+          // Send the chosen calendar day, not a time that shifts with the time zone
+          startDate: startDate && format(startDate, "yyyy-MM-dd"),
+          endDate: endDate && format(endDate, "yyyy-MM-dd"),
           type: type,
         });
         setTransactions(data.transactions);
@@ -265,6 +269,7 @@ const handleChangeFrequency = (e) => {
                 handleSubmit={handleSubmit}
                 handleChange={handleChange}
                 transaction={editTxn}
+                saving={saving}
               />
             </div>
 

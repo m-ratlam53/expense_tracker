@@ -1,12 +1,13 @@
 import User from "../models/UserSchema.js";
 import generateOTP from "../utils/generateOTP.js";
 import bcrypt from "bcrypt";
+import validator from "validator";
 import sendEmail from "../utils/sendEmail.js";
 import { createToken } from "../middleware/requireAuth.js";
 
 // Copy of the user that is safe to send to the client
 const toPublicUser = (user) => {
-    const { password, otp, otpExpiry, otpAttempts, resetPasswordToken, resetPasswordExpires, ...publicUser } = user.toObject();
+    const { password, otp, otpExpiry, otpAttempts, tokenVersion, resetPasswordToken, resetPasswordExpires, ...publicUser } = user.toObject();
     return publicUser;
 };
 
@@ -23,112 +24,170 @@ const checkOtp = async (email, otp) => {
     const user = await User.findOneAndUpdate(
         { email, otpExpiry: { $gt: new Date() }, otpAttempts: { $lt: MAX_OTP_ATTEMPTS } },
         { $inc: { otpAttempts: 1 } },
-        { new: true }
+        { returnDocument: 'after' }
     );
 
     return user?.otp === otp ? user : null;
 };
 
-export const registerControllers = async (req, res, next) => {
+const MIN_PASSWORD_LENGTH = 6;
+const PASSWORD_TOO_SHORT = `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
+const isPasswordValid = (password) => typeof password === "string" && password.length >= MIN_PASSWORD_LENGTH;
+
+// Emails a new code. Returns false, sending nothing, if one was sent in the last
+// minute. "changes" are saved to the user together with the code, as long as the
+// user still matches "onlyIf".
+const issueOtp = async (user, changes = {}, onlyIf = {}) => {
+    const otp = generateOTP();
+    const now = Date.now();
+
+    const updated = await User.findOneAndUpdate(
+        {
+            ...onlyIf,
+            _id: user._id,
+            $or: [
+                { otpExpiry: null },
+                { otpExpiry: { $lte: new Date(now + OTP_LIFETIME_MS - OTP_RESEND_MS) } },
+            ],
+        },
+        { ...changes, otp, otpExpiry: new Date(now + OTP_LIFETIME_MS), otpAttempts: 0 }
+    );
+    if (!updated) return false;
+
+    try {
+        await sendEmail({
+            to: user.email,
+            subject: "Your one-time password for SpendWise",
+            text: `Your verification code is: ${otp}\n\nCode expires in 10 minutes.`,
+            html: `
+          <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+            <p>Enter this verification code in your app:</p>
+            <div style="font-size: 24px; font-weight: bold; margin: 15px 0; letter-spacing: 2px;">
+              ${otp}
+            </div>
+            <p><small>This code expires in 10 minutes.</small></p>
+            <p style="color: #777; font-size: 12px; border-top: 1px solid #eee; padding-top: 10px;">
+              Sent to ${user.email} • Not you? Please ignore this email.
+            </p>
+          </div>
+        `,
+        });
+    } catch (error) {
+        // Drop the unsent OTP so the user can retry straight away
+        await User.updateOne({ _id: user._id, otp }, { $unset: { otp: 1, otpExpiry: 1, otpAttempts: 1 } });
+        throw error;
+    }
+    return true;
+};
+
+const sendSession = (res, user, message) =>
+    res.status(200).json({
+        success: true,
+        message,
+        user: toPublicUser(user),
+        userId: user._id,
+        token: createToken(user),
+    });
+
+export const registerControllers = async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
-        // console.log(name, email, password);
-
         if (!name || !email || !password) {
-            return res.status(400).json({
-                success: false,
-                message: "Please enter All Fields",
-            })
+            return res.status(400).json({ success: false, message: "Please enter all fields" });
+        }
+        if (typeof email !== "string" || !validator.isEmail(email)) {
+            return res.status(400).json({ success: false, message: "Please enter a valid email address" });
+        }
+        if (!isPasswordValid(password)) {
+            return res.status(400).json({ success: false, message: PASSWORD_TOO_SHORT });
         }
 
+        const hashedPassword = await bcrypt.hash(password, 10);
         let user = await User.findOne({ email });
 
-        if (user) {
+        // An unverified account doesn't reserve the email: its real owner can still register
+        if (user && user.emailVerified !== false) {
             return res.status(409).json({
                 success: false,
-                message: "User already Exists",
+                message: "An account with this email already exists. Please log in.",
+            });
+        }
+        user ??= await User.create({ name, email, password: hashedPassword, emailVerified: false });
+
+        if (!(await issueOtp(user, { name, password: hashedPassword }, { emailVerified: false }))) {
+            return res.status(429).json({
+                success: false,
+                message: "A code was just sent to this email. Log in to enter it, or try again in a minute.",
             });
         }
 
-        const salt = await bcrypt.genSalt(10);
-
-        const hashedPassword = await bcrypt.hash(password, salt);
-
-        // console.log(hashedPassword);
-
-        let newUser = await User.create({
-            name,
-            email,
-            password: hashedPassword,
-        });
-
         return res.status(200).json({
             success: true,
-            message: "User Created Successfully",
-            user: toPublicUser(newUser),
-            userId: newUser._id,
-            token: createToken(newUser._id),
+            needsVerification: true,
+            message: "Enter the code we sent to your email",
         });
+    } catch (err) {
+        console.error("Registration failed:", err.message);
+        return res.status(500).json({ success: false, message: "Couldn't complete registration. Please try again." });
     }
-    catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
-    }
+};
 
-}
-export const loginControllers = async (req, res, next) => {
+export const loginControllers = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // console.log(email, password);
-
-        if (!email || !password) {
-            return res.status(400).json({
-                success: false,
-                message: "Please enter All Fields",
-            });
+        if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
+            return res.status(400).json({ success: false, message: "Please enter all fields" });
         }
 
         const user = await User.findOne({ email });
-        // console.log("Login email:", email);
-        // console.log("User found in DB:", user);
 
-        if (!user) {
-            return res.status(401).json({
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            return res.status(401).json({ success: false, message: "Incorrect email or password" });
+        }
+
+        if (user.emailVerified === false) {
+            await issueOtp(user); // false means a recent code is still valid
+            return res.status(403).json({
                 success: false,
-                message: "User not found",
+                needsVerification: true,
+                message: "Enter the code we sent to your email",
             });
         }
 
-        const isMatch = await bcrypt.compare(password, user.password);
-        // console.log("Password match:", isMatch);
+        return sendSession(res, user, `Welcome back, ${user.name}`);
+    } catch (err) {
+        console.error("Login failed:", err.message);
+        return res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+    }
+};
 
-        if (!isMatch) {
-            return res.status(401).json({
-                success: false,
-                message: "Incorrect Email or Password",
-            });
+// Finishes registration. The password is needed as well as the code, so someone who
+// registered with another person's email can't have the real owner activate it for them.
+export const verifyEmail = async (req, res) => {
+    try {
+        const { email, password, otp } = req.body;
+
+        const user = await checkOtp(email, otp);
+        if (!user || typeof password !== "string" || !(await bcrypt.compare(password, user.password))) {
+            return res.status(400).json({ success: false, message: INVALID_OTP });
         }
 
-        return res.status(200).json({
-            success: true,
-            message: `Welcome back, ${user.name}`,
-            user: toPublicUser(user),
-            userId: user._id,
-            token: createToken(user._id),
-        });
+        // Matching on the password too, in case someone re-registered in the meantime
+        const verified = await User.findOneAndUpdate(
+            { _id: user._id, password: user.password },
+            { $set: { emailVerified: true }, $unset: { otp: 1, otpExpiry: 1, otpAttempts: 1 } },
+            { returnDocument: 'after' }
+        );
+        if (!verified) return res.status(400).json({ success: false, message: INVALID_OTP });
 
+        return sendSession(res, verified, `Welcome, ${user.name}`);
+    } catch (err) {
+        console.error("Email verification failed:", err.message);
+        return res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
     }
-    catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message,
-        });
-    }
-}
+};
 
 export const setAvatarController = async (req, res, next) => {
     try {
@@ -145,7 +204,7 @@ export const setAvatarController = async (req, res, next) => {
             isAvatarImageSet: true,
             avatarImage: imageData,
         },
-            { new: true });
+            { returnDocument: 'after' });
 
         return res.status(200).json({
             isSet: userData.isAvatarImageSet,
@@ -202,49 +261,11 @@ export const sendOTP = async (req, res) => {
             return res.status(404).json({ success: false, message: "User not found" });
         }
 
-        const otp = generateOTP();
-        const now = Date.now();
-
-        // Only replace the OTP if the last one was sent over a minute ago
-        const updated = await User.findOneAndUpdate(
-            {
-                _id: user._id,
-                $or: [
-                    { otpExpiry: null },
-                    { otpExpiry: { $lte: new Date(now + OTP_LIFETIME_MS - OTP_RESEND_MS) } },
-                ],
-            },
-            { otp, otpExpiry: new Date(now + OTP_LIFETIME_MS), otpAttempts: 0 }
-        );
-        if (!updated) {
+        if (!(await issueOtp(user))) {
             return res.status(429).json({
                 success: false,
                 message: "An OTP was just sent. Please wait a minute before asking for another.",
             });
-        }
-
-        try {
-            await sendEmail({
-                to: email,
-                subject: "Your one-time password for SpendWise",
-                text: `Your verification code is: ${otp}\n\nCode expires in 10 minutes.`,
-                html: `
-          <div style="font-family: Arial, sans-serif; line-height: 1.6;">
-            <p>Enter this verification code in your app:</p>
-            <div style="font-size: 24px; font-weight: bold; margin: 15px 0; letter-spacing: 2px;">
-              ${otp}
-            </div>
-            <p><small>This code expires in 10 minutes.</small></p>
-            <p style="color: #777; font-size: 12px; border-top: 1px solid #eee; padding-top: 10px;">
-              Sent to ${email} • Not you? Please ignore this email.
-            </p>
-          </div>
-        `,
-            });
-        } catch (error) {
-            // Drop the unsent OTP so the user can retry straight away
-            await User.updateOne({ _id: user._id, otp }, { $unset: { otp: 1, otpExpiry: 1, otpAttempts: 1 } });
-            throw error;
         }
 
         return res.status(200).json({ success: true, message: "OTP sent to email" });
@@ -276,12 +297,16 @@ export const resetPassword = async (req, res) => {
     const { email, otp, newPassword } = req.body;
 
     try {
+        if (!isPasswordValid(newPassword)) {
+            return res.status(400).json({ success: false, message: PASSWORD_TOO_SHORT });
+        }
+
         const user = await checkOtp(email, otp);
         if (!user) return res.status(400).json({ success: false, message: INVALID_OTP });
 
         user.password = await bcrypt.hash(newPassword, 10);
-
-        // Clear OTP fields
+        user.tokenVersion = (user.tokenVersion || 0) + 1; // log out all devices
+        user.emailVerified = true; // the code proves they own the email
         user.otp = undefined;
         user.otpExpiry = undefined;
         user.otpAttempts = undefined;

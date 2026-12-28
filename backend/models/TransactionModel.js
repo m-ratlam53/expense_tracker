@@ -37,6 +37,16 @@ const transactionSchema = new mongoose.Schema({
         required: [true, "Date is required"],
     },
 
+    dueDate: {
+        type: Date,
+        default: null,
+    },
+
+    reminderSent: {
+        type: Boolean,
+        default: false,
+    },
+
     user:{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',

@@ -1,5 +1,5 @@
 import express from 'express';
-import { loginControllers, registerControllers, setAvatarController , searchUserByEmail , sendOTP, verifyOTP, resetPassword,} from '../controllers/userController.js';
+import { loginControllers, verifyEmail, registerControllers, setAvatarController , searchUserByEmail , sendOTP, verifyOTP, resetPassword,} from '../controllers/userController.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 
 const router = express.Router();
@@ -7,6 +7,8 @@ const router = express.Router();
 router.post("/register", registerControllers);
 
 router.post("/login", loginControllers);
+
+router.post("/verify-email", verifyEmail);
 
 router.post("/setAvatar/:id", requireAuth, setAvatarController);
 

@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { Button, Form, Modal } from "react-bootstrap";
 
-const ModelForm = ({ isShow, handleClose, handleSubmit, transaction }) => {
+const ModelForm = ({ isShow, handleClose, handleSubmit, transaction, saving }) => {
   const [values, setValues] = useState({
     title: "",
     amount: "",
@@ -10,6 +10,7 @@ const ModelForm = ({ isShow, handleClose, handleSubmit, transaction }) => {
     category: "",
     date: "",
     transactionType: "",
+    dueDate: "",
   });
 
   // Reset form values when modal opens
@@ -21,8 +22,9 @@ const ModelForm = ({ isShow, handleClose, handleSubmit, transaction }) => {
           amount: transaction.amount || "",
           description: transaction.description || "",
           category: transaction.category || "",
-          date: transaction.date || "",
+          date: transaction.date?.slice(0, 10) || "", // date inputs need yyyy-mm-dd
           transactionType: transaction.transactionType || "",
+          dueDate: transaction.dueDate?.slice(0, 10) || "",
         });
       } else {
         setValues({
@@ -32,6 +34,7 @@ const ModelForm = ({ isShow, handleClose, handleSubmit, transaction }) => {
           category: "",
           date: "",
           transactionType: "",
+          dueDate: "",
         });
       }
     }
@@ -44,7 +47,6 @@ const ModelForm = ({ isShow, handleClose, handleSubmit, transaction }) => {
   const onSubmitHandler = (e) => {
     e.preventDefault();
     handleSubmit(values);
-    handleClose();
   };
 
   return (
@@ -62,6 +64,7 @@ const ModelForm = ({ isShow, handleClose, handleSubmit, transaction }) => {
               placeholder="Enter Transaction Name"
               value={values.title}
               onChange={onChangeHandler}
+              required
             />
           </Form.Group>
 
@@ -70,9 +73,12 @@ const ModelForm = ({ isShow, handleClose, handleSubmit, transaction }) => {
             <Form.Control
               name="amount"
               type="number"
+              min="0.01"
+              step="0.01"
               placeholder="Enter your Amount"
               value={values.amount}
               onChange={onChangeHandler}
+              required
             />
           </Form.Group>
 
@@ -82,6 +88,7 @@ const ModelForm = ({ isShow, handleClose, handleSubmit, transaction }) => {
               name="category"
               value={values.category}
               onChange={onChangeHandler}
+              required
             >
               <option value="">Choose...</option>
               <option value="Groceries">Groceries</option>
@@ -105,6 +112,7 @@ const ModelForm = ({ isShow, handleClose, handleSubmit, transaction }) => {
               placeholder="Enter Description"
               value={values.description}
               onChange={onChangeHandler}
+              required
             />
           </Form.Group>
 
@@ -114,6 +122,7 @@ const ModelForm = ({ isShow, handleClose, handleSubmit, transaction }) => {
               name="transactionType"
               value={values.transactionType}
               onChange={onChangeHandler}
+              required
             >
               <option value="">Choose...</option>
               <option value="Income">Income</option>
@@ -128,15 +137,29 @@ const ModelForm = ({ isShow, handleClose, handleSubmit, transaction }) => {
               name="date"
               value={values.date}
               onChange={onChangeHandler}
+              required
             />
           </Form.Group>
+
+          {values.transactionType === "expense" && (
+            <Form.Group className="mb-3" controlId="formDueDate">
+              <Form.Label>Due date (optional)</Form.Label>
+              <Form.Control
+                type="date"
+                name="dueDate"
+                value={values.dueDate}
+                onChange={onChangeHandler}
+              />
+              <Form.Text>We'll email you a reminder the day before.</Form.Text>
+            </Form.Group>
+          )}
 
           <Modal.Footer>
             <Button variant="secondary" onClick={handleClose}>
               Close
             </Button>
-            <Button variant="primary" type="submit">
-              Submit
+            <Button variant="primary" type="submit" disabled={saving}>
+              {saving ? "Saving..." : "Submit"}
             </Button>
           </Modal.Footer>
         </Form>
